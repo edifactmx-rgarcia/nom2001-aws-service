@@ -27,6 +27,7 @@ import mx.com.edifact.merida.addenda.QuieroCasa;
 import mx.com.edifact.merida.admin.AdminComprobanteHashes;
 import mx.com.edifact.merida.admin.AdminDocumento;
 import mx.com.edifact.merida.admin.AdminEmisor;
+import mx.com.edifact.merida.docsservice.DocsServiceClient;
 import mx.com.edifact.merida.doms.DocumentDOM;
 import mx.com.edifact.merida.utilerias.CadenaOriginalTFD11;
 import mx.com.edifact.merida.utilerias.Nomina12;
@@ -160,9 +161,7 @@ public class ServicioFacturacion {
 
                         String uuid = n9000.getTimbreFiscal().getUUID();
                         String fechaCorta = n9000.getComprobante().getEmision().getFechaEmision().replaceAll("-", "").substring(0, 6);
-                        String rutaFacturas = Parametros.getInstance().getHtdocs() + File.separator + "facturas";
-                        String rutaPdf = rutaFacturas + File.separator + emisor.getRFC() + File.separator + fechaCorta + File.separator + "pdf";
-                        String rutaXml = rutaPdf.replace("pdf", "xml");
+                        String path = "facturas" + File.separator + emisor.getRFC() + File.separator + fechaCorta;
 
                         // Generación de la info para el qrcode
                         String selloEmisor = n9000.getTimbreFiscal().getSelloCFD();
@@ -229,14 +228,6 @@ public class ServicioFacturacion {
                         AdminDocumento adminDocumento = new AdminDocumento(n9000, emisor, null, null);
                         adminDocumento.start();
 
-                        // Almacenar xml y pdf en archivos
-                        Output.save(xmlCertificado, rutaXml, uuid + ".xml");
-                        // Ya no se almacena PDF en directorio
-                        // 1 de octubre de 2017. 
-                        // Para cfdi 3.3 se requiere guardar el PDF
-                        if (pdfFinal != null) {
-                            Output.save(new ByteArrayInputStream(((ByteArrayOutputStream)pdfFinal).toByteArray()), rutaPdf, uuid + ".pdf");
-                        }
                         String base64XML;
                         try{
                           base64XML = Base64.encodeBase64String(xmlCertificado.getBytes("UTF-8"));
@@ -247,6 +238,10 @@ public class ServicioFacturacion {
                         if (pdfFinal != null)
                             base64PDF = encodeBase64PDF(pdfFinal);
                         else base64PDF = null;
+                        
+                        // send xml & pdf 
+                        final DocsServiceClient aClient = new DocsServiceClient ();
+                        aClient.saveFile (path, uuid, base64XML, base64PDF);
 
                         resultado.setXml(base64XML);
                         resultado.setPdf(base64PDF);

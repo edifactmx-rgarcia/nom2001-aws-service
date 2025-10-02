@@ -8,6 +8,7 @@ import java.security.PrivateKey;
  * @author RobinsonGarcia
  */
 public class Emisor {
+    private int id;
     private String RFC;
     private String nombre;
     private String calle;
@@ -34,6 +35,14 @@ public class Emisor {
     private ExpedidoEn expedidoEn;
     private Certificado csd;
     private int version40;
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
 
     public String getRFC() {
         return RFC;

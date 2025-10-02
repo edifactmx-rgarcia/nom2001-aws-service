@@ -10,9 +10,11 @@ import java.security.GeneralSecurityException;
 import java.security.KeyFactory;
 import java.security.PrivateKey;
 import java.security.spec.PKCS8EncodedKeySpec;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import mx.com.edifact.merida.utilerias.ConnectionManager;
+import mx.com.edifact.merida.utilerias.DecryptWithIV;
 import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.ssl.PKCS8Key;
 import org.apache.log4j.Logger;
@@ -50,60 +52,98 @@ public class AdminEmisor {
         connection = new ConnectionManager();
         connection.connect();
         Emisor emisor = null;
-        String query = "SELECT emisor.*, elpp100.elpp100_id, elpp100.certificado, elpp100.privada, "
-                + "elpp100.contrasenia, elpp100.serial, valor, portal.status "
-                + "FROM emisor INNER JOIN elpp100 ON emisor.emisor_id = elpp100.emisor_id "
-                + "INNER JOIN portal_parametro ON emisor.portal_id = portal_parametro.portal_id "
-                + "INNER JOIN portal ON emisor.portal_id = portal.portal_id "
-                + "WHERE emisor.rfc = '" + rfcEmisor + "' AND parametro_id = 10";
-//        System.out.println(query);
-        
-        ResultSet rs = connection.exec(query);
         try {
-            while (rs.next()){
+            String companyQuery = "SELECT * FROM companies WHERE rfc = ? LIMIT 1";
+            PreparedStatement companyStatement = connection.conn.prepareStatement(companyQuery);
+            companyStatement.setString(1, rfcEmisor);
+            
+            ResultSet companyRestult = companyStatement.executeQuery();
+            if (companyRestult != null && companyRestult.next()) {
+                int nCompanyId = companyRestult.getInt("id");
                 emisor = new Emisor();
-                emisor.setRFC(rs.getString("rfc"));
-                emisor.setNombre(rs.getString("nombre"));
-                emisor.setCalle(rs.getString("calle"));
-                emisor.setNoExterior(rs.getString("noexterior"));
-                emisor.setNoInterior(rs.getString("nointerior"));
-                emisor.setColonia(rs.getString("colonia"));
-                emisor.setLocalidad(rs.getString("localidad"));
-                emisor.setReferencia(rs.getString("referencia"));
-                emisor.setMunicipio(rs.getString("municipio"));
-                emisor.setEstado(rs.getString("estado"));
-                emisor.setPais(rs.getString("pais"));
-                emisor.setCodigoPostal(rs.getString("codigopostal"));
-                String certificado = Base64.encodeBase64String(rs.getBytes("certificado"));
-                emisor.setCertificado(certificado);
-                emisor.setRegimenfiscal(rs.getString("regimenfiscal"));
-                emisor.setNocertificado(rs.getString("serial"));
-                emisor.setPortal(Integer.valueOf(rs.getString("portal_id")));
-                emisor.setVersion40(rs.getInt("version40"));
-                String image = rs.getString("logo");
-                byte[] decodeBase64 = Base64.decodeBase64(image);
-                if (decodeBase64 != null) {
-                    try {
-                        InputStream logo = new ByteArrayInputStream(decodeBase64);
-                        emisor.setLogo(logo); 
-                    } catch (Exception ex) {
-                        System.out.println(rfcEmisor);
-                        ex.printStackTrace();
+                emisor.setId(nCompanyId);
+                emisor.setRFC(companyRestult.getString("rfc"));
+                emisor.setNombre(companyRestult.getString("name"));
+                /*emisor.setCalle(companyRestult.getString("calle"));
+                emisor.setNoExterior(companyRestult.getString("noexterior"));
+                emisor.setNoInterior(companyRestult.getString("nointerior"));
+                emisor.setColonia(companyRestult.getString("colonia"));
+                emisor.setLocalidad(companyRestult.getString("localidad"));
+                emisor.setReferencia(companyRestult.getString("referencia"));
+                emisor.setMunicipio(companyRestult.getString("municipio"));
+                emisor.setEstado(companyRestult.getString("estado"));
+                emisor.setPais(companyRestult.getString("pais"));*/
+                emisor.setCodigoPostal(companyRestult.getString("place_of_issue"));
+                emisor.setRegimenfiscal(companyRestult.getString("tax_regime"));
+                emisor.setStatus(companyRestult.getInt("status"));
+                
+                String configsQuery = "SELECT config_key, config_value FROM configs WHERE company_id = ?";
+                PreparedStatement configsStatement = connection.conn.prepareStatement(configsQuery);
+                configsStatement.setInt(1, nCompanyId);
+                ResultSet configsResult = configsStatement.executeQuery();
+                
+                if (configsResult != null) {
+                    while (configsResult.next())
+                    {
+                        String configKey = configsResult.getString("config_key");
+                        switch(configKey) {
+                            case "environment":
+                                emisor.setUrlTimbrado(configsResult.getString("config_value"));
+                                break;
+                            case "logo":
+                                String image = configsResult.getString("config_value");
+                                byte[] decodeBase64 = Base64.decodeBase64(image);
+                                if (decodeBase64 != null) {
+                                    try {
+                                        InputStream logo = new ByteArrayInputStream(decodeBase64);
+                                        emisor.setLogo(logo); 
+                                    } catch (Exception ex) {
+                                        System.out.println(rfcEmisor);
+                                        ex.printStackTrace();
+                                    }
+                                }
+                        }
                     }
                 }
-                emisor.setUrlTimbrado(rs.getString("valor"));
-                emisor.setStatus(rs.getInt("status"));
-                emisor.setLlave(loadLlave(rs.getBytes("privada"), rs.getString("contrasenia")));
                 
-                Certificado csd = new Certificado();
-                csd.setId(rs.getDouble("elpp100_id"));
-                csd.setCer(rs.getBytes("certificado"));
-                csd.setKey(rs.getBytes("privada"));
-                csd.setPassword(rs.getString("contrasenia"));
-                csd.setSerial(rs.getString("serial"));
-                emisor.setCsd(csd);
+                String certificatesQuery = "SELECT id, serial, certificate, private_key, password, iv_private_key, iv_password "
+                        + "FROM company_certificates "
+                        + "WHERE company_id = ?";
+                PreparedStatement certificatesStatement = connection.conn.prepareStatement(certificatesQuery);
+                certificatesStatement.setInt(1, nCompanyId);
+                ResultSet certificatesResult = certificatesStatement.executeQuery();
+                
+                if (certificatesResult != null) {
+                    while (certificatesResult.next())
+                    {
+                        Certificado csd = new Certificado();
+                        //csd.setId(certificatesResult.getInt("id"));
+                        csd.setSerial(certificatesResult.getString("serial"));
+                        
+                        String sCertificate = certificatesResult.getString("certificate");
+                        String sPrivateKey = certificatesResult.getString("private_key");
+                        String sIVPrivateKey = certificatesResult.getString("iv_private_key");
+                        String sPassword = certificatesResult.getString("password");
+                        String sIVPassword = certificatesResult.getString("iv_password");
+                        String sPassphrase = System.getenv("EE_Passphrase");
+                        
+                        String sDecryptedKey = DecryptWithIV.decrypt(sPrivateKey, sIVPrivateKey, sPassphrase);
+                        String sDecryptedPass = DecryptWithIV.decrypt(sPassword, sIVPassword, sPassphrase);
+                        byte[] cer = org.apache.commons.ssl.Base64.decodeBase64 (sCertificate);
+                        byte[] key = org.apache.commons.ssl.Base64.decodeBase64 (sDecryptedKey);
+                        csd.setCer(cer);
+                        csd.setKey(key);
+                        csd.setPassword(sDecryptedPass);
+                        
+                        emisor.setCertificado(sCertificate);
+                        emisor.setCsd(csd);
+                    }
+                }
             }
         } catch (NullPointerException | SQLException ex) {
+            ex.printStackTrace ();
+            log.error(ex.getMessage());
+        } catch (Exception ex) {
             ex.printStackTrace ();
             log.error(ex.getMessage());
         }

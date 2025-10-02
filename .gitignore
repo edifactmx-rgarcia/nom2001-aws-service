@@ -3,6 +3,8 @@ target/
 !.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
+src/main/webapp/META-INF/context.xml
+src/main/resources/auth.conf
 
 ### STS ###
 .apt_generated

@@ -90,12 +90,6 @@ public class ServicioFacturacion {
                 try {
                     Extra2CFDI e2Cfdi = new Extra2CFDI();
                     boolean leyendas = n9000.getComprobante().getEmision().isLeyendasFiscales();
-                        
-                    if (emisor.getVersion40() == 0) {
-                        resultado.setCodigo("002");
-                        resultado.setMensage("El RFC " + emisor.getRFC() + " no se encuentra habilitado para emitir CFDI 4.0.");
-                        return;
-                    }
 
                     if (emisor.getRFC().equals("EDI101020E99")) {
                         version = "4.0";
@@ -121,7 +115,7 @@ public class ServicioFacturacion {
                     DocumentDOM dd = new DocumentDOM();
                     String xmlv40 = dd.getString(sign);
                     xmlcodificado = Base64.encodeBase64String(xmlv40.getBytes("UTF-8"));
-                    //Output.save(xmlv40, Parametros.getInstance().getWorkDir(), "nom40.xml");
+                    Output.save(xmlv40, Parametros.getInstance().getWorkDir(), "nom40.xml");
                     
                 } catch(Exception ex) {
                     String message = ex.getMessage();
@@ -161,7 +155,7 @@ public class ServicioFacturacion {
 
                         String uuid = n9000.getTimbreFiscal().getUUID();
                         String fechaCorta = n9000.getComprobante().getEmision().getFechaEmision().replaceAll("-", "").substring(0, 6);
-                        String path = "facturas" + File.separator + emisor.getRFC() + File.separator + fechaCorta;
+                        String path = "facturas/" + emisor.getRFC() + "/" + fechaCorta;
 
                         // Generación de la info para el qrcode
                         String selloEmisor = n9000.getTimbreFiscal().getSelloCFD();

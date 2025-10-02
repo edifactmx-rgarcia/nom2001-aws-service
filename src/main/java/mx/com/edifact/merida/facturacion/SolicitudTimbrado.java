@@ -42,7 +42,7 @@ public class SolicitudTimbrado {
             aRequest.setM_sInvoice (documentoXML);
             String sRequest = aRequest.buildRequest ();
             
-            String url = urlTimbrado.equals("PRODUCCION") ? URL_DE_PRODUCCION_4_0 : URL_DE_PRUEBA_4_0;
+            String url = urlTimbrado.equals("Produccion") ? URL_DE_PRODUCCION_4_0 : URL_DE_PRUEBA_4_0;
             
             HttpSoapClient aSoapClient = new HttpSoapClient ();
             HttpResponse<String> aResponse = aSoapClient.sendSoapMessage (sRequest, url);
@@ -70,7 +70,7 @@ public class SolicitudTimbrado {
             aRequest.setM_sInvoice (documentoXML);
             String sRequest = aRequest.buildRequest ();
             
-            String url = urlTimbrado.equals("PRODUCCION") ? URL_DE_PRODUCCION_RECUPERACION : URL_DE_PRUEBA_RECUPERACION;
+            String url = urlTimbrado.equals("Produccion") ? URL_DE_PRODUCCION_RECUPERACION : URL_DE_PRUEBA_RECUPERACION;
             
             HttpSoapClient aSoapClient = new HttpSoapClient ();
             HttpResponse<String> aResponse = aSoapClient.sendSoapMessage (sRequest, url);

@@ -46,14 +46,14 @@ public class AdminDocumento extends Thread {
         connection.connect();
         try {
             connection.conn.setAutoCommit(false);
-            receptor();
             cotizacion();
+            receptor();
             cotregistro();
-            concepto();
             complemento();
             insertarComprobanteHashes();
             connection.conn.commit();
         } catch (Exception ex) {
+            ex.printStackTrace();
             log.error(n9000.getComprobante().getEmision().getRfcEmpresa() +". Error al insertar o actualizar los registros. " + ex.getMessage());
             try {
                 connection.conn.rollback();
@@ -64,161 +64,94 @@ public class AdminDocumento extends Thread {
         connection.disconnect();
     }
     
-    private void receptor() throws SQLException{
+    private void receptor() throws SQLException {
         Empleado receptor = n9000.getComprobante().getEmpleado();
-        String consulta = "SELECT receptor_id FROM receptor WHERE rfc = ?";
-        PreparedStatement pstconsulta = connection.conn.prepareStatement(consulta);
-        pstconsulta.setString(1, receptor.getRfcEmpleado());
-        ResultSet rsconsulta = pstconsulta.executeQuery();
-        if (rsconsulta != null && rsconsulta.next()){
-            idReceptor = rsconsulta.getInt(1);
-        }
-        String query;
-        if (idReceptor == 0){
-            query = "INSERT INTO receptor ("
-              /*01*/+ "clave_receptor,"
-              /*02*/+ "nombre,"
-              /*03*/+ "calle,"
-              /*04*/+ "noexterior,"
-              /*05*/+ "nointerior,"
-              /*06*/+ "colonia,"
-              /*07*/+ "localidad,"
-              /*08*/+ "referencia,"
-              /*09*/+ "municipio,"
-              /*10*/+ "estado,"
-              /*11*/+ "pais,"
-              /*12*/+ "codigopostal,"
-              /*13*/+ "correoelectronico,"
-              /*14*/+ "telefono,"
-              /*15*/+ "contacto,"
-              /*16*/+ "portal_id,"
-              /*17*/+ "rfc"
-              
-                    + ") VALUES ("
-                    + "?, ?, ?, ?, ?, ?, ?, ?, ?, ?,"
-                    + "?, ?, ?, ?, ?, ?, ?"
-                    + ")";
-        } else {
-            query = "UPDATE receptor SET "
-              /*01*/+ "clave_receptor = ?,"
-              /*02*/+ "nombre = ?,"
-              /*03*/+ "calle = ?,"
-              /*04*/+ "noexterior = ?,"
-              /*05*/+ "nointerior = ?,"
-              /*06*/+ "colonia = ?,"
-              /*07*/+ "localidad = ?,"
-              /*08*/+ "referencia = ?,"
-              /*09*/+ "municipio = ?,"
-              /*10*/+ "estado = ?,"
-              /*11*/+ "pais = ?,"
-              /*12*/+ "codigopostal = ?,"
-              /*13*/+ "correoelectronico = ?,"
-              /*14*/+ "telefono = ?,"
-              /*15*/+ "contacto = ?,"
-              /*16*/+ "portal_id = ? "
-              /*17*/+ "WHERE rfc = ?";
-        }
+        String sql = "INSERT INTO employees (" +
+                "company_id, rfc, name, tax_regime, fiscal_zip_code, email," +
+                "street, ext_number, int_number, colony, city, state, country) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) " +
+                "ON DUPLICATE KEY UPDATE " +
+                "id = LAST_INSERT_ID(id)," +
+                "name = VALUES(name)," +
+                "tax_regime = VALUES(tax_regime)," +
+                "fiscal_zip_code = VALUES(fiscal_zip_code)," +
+                "email = VALUES(email)," +
+                "street = VALUES(street)," +
+                "ext_number = VALUES(ext_number)," +
+                "int_number = VALUES(int_number)," +
+                "colony = VALUES(colony)," +
+                "city = VALUES(city)," +
+                "state = VALUES(state)," +
+                "country = VALUES(country)";
+        
+        PreparedStatement stmt = this.connection.conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
 
-        PreparedStatement pst = connection.conn.prepareStatement(query, Statement.RETURN_GENERATED_KEYS);
+        stmt.setInt(1, emisor.getId());                   // company_id
+        stmt.setString(2, receptor.getRfcEmpleado());     // rfc
+        stmt.setString(3, receptor.getNombreEmpleado());  // name
+        stmt.setString(4, "605");                         // tax_regime
+        stmt.setString(5, receptor.getCodigoPostal());    // fiscal_zip_code
+        stmt.setString(6, receptor.getEmail());           // email
+        stmt.setString(7, receptor.getCalle());           // street
+        stmt.setString(8, receptor.getNumeroExterior());  // ext_number
+        stmt.setString(9, receptor.getNumeroInterior());  // int_number
+        stmt.setString(10, receptor.getColonia());        // colony
+        stmt.setString(11, receptor.getMunicipio());      // city
+        stmt.setString(12, receptor.getEstado());         // state
+        stmt.setString(13, receptor.getPais());           // country
 
-        pst.setString(1, receptor.getNumEmpleado());
-        pst.setString(2, receptor.getNombreEmpleado());
-        pst.setString(3, receptor.getCalle());
-        pst.setString(4, receptor.getNumeroExterior());
-        pst.setString(5, receptor.getNumeroInterior());
-        pst.setString(6, receptor.getColonia());
-        pst.setString(7, receptor.getLocalidad());
-        pst.setString(8, "");
-        pst.setString(9, receptor.getMunicipio());
-        pst.setString(10, receptor.getEstado());
-        pst.setString(11, receptor.getPais());
-        pst.setString(12, receptor.getCodigoPostal());
-        pst.setString(13, "");
-        pst.setString(14, "");
-        pst.setString(15, "");
-        pst.setInt(16, emisor.getPortal());
-        pst.setString(17, receptor.getRfcEmpleado());
+        stmt.executeUpdate();
 
-        pst.execute();
+        // Obtener el ID (insertado o actualizado)
+        try (ResultSet rs = stmt.getGeneratedKeys()) {
+            if (rs.next()) {
+                long employeeId = rs.getLong(1);
 
-        if (idReceptor == 0){
-            ResultSet rs = pst.getGeneratedKeys();
-            if (rs != null && rs.next()){
-                idReceptor = rs.getInt(1);
+
+                // insertar registro de receivers
+                String receiverQuery = "INSERT INTO receivers(employee_id, rfc, name, tax_regime, fiscal_zip_code, address, document_id) VALUES (?,?,?,?,?,?,?)";
+                PreparedStatement receiverPstm = this.connection.conn.prepareStatement(receiverQuery, Statement.RETURN_GENERATED_KEYS);
+                
+                receiverPstm.setLong(1, employeeId);                       // employee_id
+                receiverPstm.setString(2, receptor.getRfcEmpleado());     // rfc
+                receiverPstm.setString(3, receptor.getNombreEmpleado());  // name
+                receiverPstm.setString(4, "605");                         // tax_regime
+                receiverPstm.setString(5, receptor.getCodigoPostal());    // fiscal_zip_code
+                receiverPstm.setString(6, null);                          // address
+                receiverPstm.setInt(7, idCotizacion);                     // address
+            
+                receiverPstm.execute();
+                ResultSet receiverResult = receiverPstm.getGeneratedKeys();
+                if(receiverResult != null && receiverResult.next()) {
+                    idReceptor = receiverResult.getInt(1);
+                }
             }
         }
     }
     
     private void cotizacion() throws SQLException{    
-        String query = "INSERT INTO cotizacion ("
-          /*01*/+ "receptor_id,"
-          /*02*/+ "clave_cotizacion,"
-          /*03*/+ "serie,"
-          /*04*/+ "folio,"
-          /*05*/+ "fecha,"
-          /*06*/+ "formadepago,"
-          /*07*/+ "condicionesdepago,"
-          /*08*/+ "subtotal,"
-          /*09*/+ "iva,"
-          /*10*/+ "pctiva,"
-          /*11*/+ "descuento,"
-          /*12*/+ "motivodescuento,"
-          /*13*/+ "tipocambio,"
-          /*14*/+ "moneda,"
-          /*15*/+ "total,"
-          /*16*/+ "totalenletras,"
-          /*17*/+ "tipodecomprobante,"
-          /*18*/+ "metododepago,"
-          /*19*/+ "lugarexpedicion,"
-          /*20*/+ "numctapago,"
-          /*21*/+ "foliofiscalorig,"
-          /*22*/+ "seriefoliofiscalorig,"
-          /*23*/+ "fechafoliofiscalorig,"
-          /*24*/+ "montofoliofiscalorig,"
-          /*25*/+ "regimenfiscal,"
-          /*26*/+ "portal_id,"
-          /*27*/+ "tipocfdi_id,"
-          /*28*/+ "idNom2001,"
-          /*29*/+ "hashNom2001"
-                + ") VALUES ("
-                + "?, ?, ?, ?, ?, ?, ?, ?, ?, ?,"
-                + "?, ?, ?, ?, ?, ?, ?, ?, ?, ?,"
-                + "?, ?, ?, ?, ?, ?, ?, ?, ?"
-                + ")";
+        String query = "INSERT INTO documents(company_id, folio_erp, serie, folio, date, payment_method, payment_way, subtotal, discount, currency, exchange_rate, total, cfdi_type, document_type, place_of_issue, tax_regime, status) "
+                + "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
 
+        String idNom2001 = (n9000.getComprobante().getEmision().getIdNom2001() != null && !n9000.getComprobante().getEmision().getIdNom2001().isEmpty()) ? n9000.getComprobante().getEmision().getIdNom2001() : null;
         PreparedStatement pst = connection.conn.prepareStatement(query, Statement.RETURN_GENERATED_KEYS);
-        pst.setInt(1, idReceptor);
-        pst.setString(2, "");
+        pst.setInt(1, emisor.getId());
+        pst.setString(2, idNom2001);
         pst.setString(3, n9000.getComprobante().getEmision().getSerie());
         pst.setString(4, n9000.getComprobante().getEmision().getFolio());
         pst.setString(5, n9000.getComprobante().getEmision().getFechaEmision());
-        pst.setString(6, "PAGO EN UNA SOLA EXHIBICION");
-        pst.setString(7, "");
-        pst.setDouble(8, Double.valueOf(n9000.getComprobante().getTotales().get(0).getSubtotal())); //RAMON
-        pst.setDouble(9, null != null ? Double.valueOf(0.0d) : 0.0d);
-        pst.setDouble(10, 0.0d);
-        pst.setDouble(11, Double.valueOf(n9000.getComprobante().getTotales().get(0).getDescuento())); //RAMON
-        pst.setString(12, "Deducciones nomina");
-        pst.setDouble(13, 1.0000d);
-        pst.setString(14, "MXN");
-        pst.setDouble(15, Double.valueOf(n9000.getComprobante().getTotales().get(0).getTotal()));//RAMON
-        pst.setString(16, ""); //Total en letras pendiente
-        pst.setString(17, "egreso");
-        pst.setString(18, defmdpago(n9000.getComprobante().getEmpleado().getBanco()));
-        pst.setString(19, emisor.getEstado() + ", " + emisor.getPais());
-        pst.setString(20, "NO IDENTIFICADO");
-        pst.setString(21, "0");//Folio Fiscal Original
-        pst.setString(22, "");//Serie Folio Fiscal Original
-        pst.setString(23, "");//Monto Folio Fiscal Original
-        pst.setDouble(24, 0.0d);//Monto Folio Fiscal Original
-        pst.setString(25, emisor.getRegimenfiscal());
-        pst.setInt(26, emisor.getPortal());
-        pst.setInt(27, 9);
-        // Datos de identificación Nom2001
-        String idNom2001 = (n9000.getComprobante().getEmision().getIdNom2001() != null && !n9000.getComprobante().getEmision().getIdNom2001().isEmpty()) ? n9000.getComprobante().getEmision().getIdNom2001() : null;
-        String hashNom2001 = (n9000.getComprobante().getHashNom2001() != null && !n9000.getComprobante().getHashNom2001().isEmpty()) ? n9000.getComprobante().getHashNom2001() : null;
-        pst.setString(28, idNom2001);
-        pst.setString(29, hashNom2001);
+        pst.setString(6, "");
+        pst.setString(7, "PUE");
+        pst.setDouble(8, Double.valueOf(n9000.getComprobante().getTotales().get(0).getSubtotal()));
+        pst.setDouble(9, Double.valueOf(n9000.getComprobante().getTotales().get(0).getDescuento()));
+        pst.setString(10, "MXN");
+        pst.setString(11, null);
+        pst.setDouble(12, Double.valueOf(n9000.getComprobante().getTotales().get(0).getTotal()));
+        pst.setString(13, "N");
+        pst.setString(14, "Nómina");
+        pst.setString(15, emisor.getCodigoPostal());
+        pst.setString(16, emisor.getRegimenfiscal());
+        pst.setString(17, "STAMPED");
 
         pst.execute();
         ResultSet rs = pst.getGeneratedKeys();
@@ -228,57 +161,29 @@ public class AdminDocumento extends Thread {
     }    
     
     private void cotregistro() throws SQLException{
-        String query = "INSERT INTO cotregistro("
-          /*01*/+ "cotizacion_id,"
-          /*02*/+ "version,"
-          /*03*/+ "fecha,"
-          /*04*/+ "nocertificado,"
-          /*05*/+ "sello,"
-          /*06*/+ "certificado,"
-          /*07*/+ "uuid,"
-          /*08*/+ "nocertificadosat,"
-          /*09*/+ "sellosat,"
-          /*10*/+ "fechatimbrado,"
-          /*11*/+ "cadenaoriginal,"
-          /*12*/+ "xml,"
-          /*13*/+ "estatus,"
-          /*14*/+ "enviado,"
-          /*15*/+ "cancelado,"
-          /*16*/+ "pdf"
-                + ") VALUES("
-                + "?, ?, ?, ?, ?, ?, ?, ?, ?, ?,"
-                + "?, ?, ?, ?, ?, ?"
-                + ")";
+        String query = "INSERT INTO digital_stamps(document_id, version, uuid, sat_cert_number, issuer_cert_number, sat_seal, cfdi_seal, stamp_date) "
+                + "VALUES (?,?,?,?,?,?,?,?)";
 
         PreparedStatement pst = connection.conn.prepareStatement(query);
         pst.setInt(1, idCotizacion);
-        pst.setString(2, "3.2");
-        pst.setString(3, n9000.getTimbreFiscal().getFechaTimbrado());
-        pst.setString(4, emisor.getNocertificado());
-        pst.setString(5, n9000.getTimbreFiscal().getSelloCFD());
-        pst.setString(6, emisor.getCertificado());
-        pst.setString(7, n9000.getTimbreFiscal().getUUID());
-        pst.setString(8, n9000.getTimbreFiscal().getNoCertificadoSAT());
-        pst.setString(9, n9000.getTimbreFiscal().getSelloSAT());
-        pst.setString(10, n9000.getTimbreFiscal().getFechaTimbrado());
-        pst.setString(11, n9000.getTimbreFiscal().getCadenaOriginal());
-        pst.setString(12, XML);
-        pst.setString(13, emisor.getUrlTimbrado().equals("PRODUCCION") ? "1" : "0");
-        pst.setString(14, "N");
-        pst.setString(15, "N");
-        if (PDF != null)
-            pst.setBinaryStream(16, new ByteArrayInputStream(((ByteArrayOutputStream) PDF).toByteArray()), PDF.size());
-        else pst.setString(16, null);
+        pst.setString(2, "4.0");
+        pst.setString(3, n9000.getTimbreFiscal().getUUID());
+        pst.setString(4, n9000.getTimbreFiscal().getNoCertificadoSAT());
+        pst.setString(5, emisor.getCsd().getSerial());
+        pst.setString(6, n9000.getTimbreFiscal().getSelloSAT());
+        pst.setString(7, n9000.getTimbreFiscal().getSelloCFD());
+        pst.setString(8, n9000.getTimbreFiscal().getFechaTimbrado());
         
         pst.execute();
     }
     
     private void insertarComprobanteHashes() throws SQLException {
-        String query = "INSERT INTO comprobante_hashes (hash, cancelacion_status, cotizacion_id) values (?, ?, ?)";
+        String query = "INSERT INTO hashes (document_id, hash, cancellation_status) values (?, ?, ?)";
         PreparedStatement pst = connection.conn.prepareStatement(query);
-        pst.setString(1, n9000.getComprobante().getHashUnico());
-        pst.setString(2, "N");
-        pst.setInt(3, idCotizacion);
+        pst.setInt(1, idCotizacion);
+        pst.setString(2, n9000.getComprobante().getHashUnico());
+        pst.setString(3, "N");
+        
         pst.execute();
     }
     
@@ -328,19 +233,8 @@ public class AdminDocumento extends Thread {
             String unidad = deducciones.get(i).getDUnidad();
             dUnidad.append(unidad.isEmpty() ? " " : unidad).append("|");
         }
-        String query = "INSERT INTO complemento ("
-          /*01*/+ "cotizacion_id,"
-          /*02*/+ "salariodiario,"
-          /*03*/+ "tiposalario,"
-          /*04*/+ "leyenda,"
-          /*05*/+ "punidad,"
-          /*06*/+ "dunidad,"
-          /*07*/+ "fecha_inicio_rel_laboral_pdf,"
-          /*08*/+ "antiguedad_pdf,"
-          /*09*/+ "sdi_pdf"
-                + ") VALUES ("
-                + "?, ?, ?, ?, ?, ?, ?, ?, ?"
-                + ")";
+        String query = "INSERT INTO additional_data(document_id, daily_salary, salary_type, legend, earnings_unit, deductions_unit, print_employment_start_date, print_seniority, print_sdi) "
+                + "VALUES (?,?,?,?,?,?,?,?,?)";
         
         Empleado empleado = n9000.getComprobante().getEmpleado();
         

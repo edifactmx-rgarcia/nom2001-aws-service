@@ -24,7 +24,7 @@ public class AdminComprobanteHashes {
     public boolean consultarHashUnico(String hash) {
         ConnectionManager connection = new ConnectionManager();
         connection.connect();
-        String query = "SELECT count(id) as total FROM comprobante_hashes WHERE hash = ? AND cancelacion_status <> ?";
+        String query = "SELECT count(id) as total FROM hashes WHERE hash = ? AND cancellation_status <> ?";
         try {
             PreparedStatement pst = connection.conn.prepareStatement(query);
             pst.setString(1, hash);

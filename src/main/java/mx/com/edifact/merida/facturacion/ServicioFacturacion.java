@@ -1,7 +1,7 @@
 package mx.com.edifact.merida.facturacion;
 
 import Beans.Addenda;
-import Beans.Emisor;
+import mx.com.edifact.nom2001.entity.Emisor;
 import Beans.N9000;
 import Beans.Response;
 import Beans.RespuestaConsulta;
@@ -26,7 +26,6 @@ import mx.com.edifact.add.Extra2CFDI;
 import mx.com.edifact.merida.addenda.QuieroCasa;
 import mx.com.edifact.merida.admin.AdminComprobanteHashes;
 import mx.com.edifact.merida.admin.AdminDocumento;
-import mx.com.edifact.merida.admin.AdminEmisor;
 import mx.com.edifact.merida.docsservice.DocsServiceClient;
 import mx.com.edifact.merida.doms.DocumentDOM;
 import mx.com.edifact.merida.utilerias.CadenaOriginalTFD11;
@@ -34,6 +33,7 @@ import mx.com.edifact.merida.utilerias.Nomina12;
 import mx.com.edifact.merida.utilerias.Output;
 import mx.com.edifact.merida.utilerias.Parametros;
 import mx.com.edifact.merida.utilerias.QRGenerator;
+import mx.com.edifact.nom2001.dao.EmisorDAO;
 import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.io.IOUtils;
 import org.apache.log4j.Logger;
@@ -68,9 +68,10 @@ public class ServicioFacturacion {
     }
     
     public void procesar() {
-        AdminEmisor adminEmisor = new AdminEmisor();
+        EmisorDAO aEmisorDAO = new EmisorDAO();
         String rfcEmisor = n9000.getComprobante().getEmision().getRfcEmpresa();
-        Emisor emisor = adminEmisor.cargar(rfcEmisor);
+        Emisor emisor = aEmisorDAO.buscarPorRfc(rfcEmisor);
+        
         if (emisor != null && emisor.getStatus() == 1) {
             String xmlcodificado = null;
             String version = n9000.getComprobante().getEmision().getVersion();

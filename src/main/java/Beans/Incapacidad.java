@@ -1,37 +1,25 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package Beans;
+
+import jakarta.xml.bind.annotation.XmlAccessType;
+import jakarta.xml.bind.annotation.XmlAccessorType;
+import jakarta.xml.bind.annotation.XmlElement;
+import jakarta.xml.bind.annotation.XmlType;
 
 /**
  *
  * @author Uxmal
  */
+@XmlAccessorType(XmlAccessType.PROPERTY)
+@XmlType(name = "Incapacidad")
 public class Incapacidad {
+    
+    @XmlElement(name = "Iorden")
     private String Iorden;
-    private String ITipoIncapacidad;
-    private String IDescuento;
-    private String IDias;
+    
     //Variables nomina 1.2
-    private String DiasIncapacidad;
-    private String TipoIncapacidad;
-
-    public void setDiasIncapacidad(String DiasIncapacidad) {
-        this.DiasIncapacidad = DiasIncapacidad;
-    }
-
-    public void setTipoIncapacidad(String TipoIncapacidad) {
-        this.TipoIncapacidad = TipoIncapacidad;
-    }
-
-    public String getDiasIncapacidad() {
-        return DiasIncapacidad;
-    }
-
-    public String getTipoIncapacidad() {
-        return TipoIncapacidad;
-    }
+    private String descuento;
+    private String diasIncapacidad;
+    private String tipoIncapacidad;
 
     public String getIorden() {
         return Iorden;
@@ -41,27 +29,46 @@ public class Incapacidad {
         this.Iorden = Iorden;
     }
 
-    public String getITipoIncapacidad() {
-        return ITipoIncapacidad;
+    public String getDescuento() {
+        return descuento;
+    }
+    
+    @XmlElement(name = "IDescuento")
+    public void setIDescuento(String descuento) {
+        this.descuento = descuento;
     }
 
-    public void setITipoIncapacidad(String ITipoIncapacidad) {
-        this.ITipoIncapacidad = ITipoIncapacidad;
+    @XmlElement(name = "Descuento")
+    public void setDescuento(String descuento) {
+        this.descuento = descuento;
     }
 
-    public String getIDescuento() {
-        return IDescuento;
+    public String getDiasIncapacidad() {
+        return diasIncapacidad;
     }
 
-    public void setIDescuento(String IDescuento) {
-        this.IDescuento = IDescuento;
+    @XmlElement(name = "IDias")
+    public void setIDiasIncapacidad(String diasIncapacidad) {
+        this.diasIncapacidad = diasIncapacidad;
+    }
+    
+    @XmlElement(name = "DiasIncapacidad")
+    public void setDiasIncapacidad(String diasIncapacidad) {
+        this.diasIncapacidad = diasIncapacidad;
     }
 
-    public String getIDias() {
-        return IDias;
+    public String getTipoIncapacidad() {
+        return tipoIncapacidad;
+    }
+    
+    @XmlElement(name = "ITipoIncapacidad")
+    public void setITipoIncapacidad(String tipoIncapacidad) {
+        this.tipoIncapacidad = tipoIncapacidad;
     }
 
-    public void setIDias(String IDias) {
-        this.IDias = IDias;
+    @XmlElement(name = "TipoIncapacidad")
+    public void setTipoIncapacidad(String tipoIncapacidad) {
+        this.tipoIncapacidad = tipoIncapacidad;
     }
+
 }

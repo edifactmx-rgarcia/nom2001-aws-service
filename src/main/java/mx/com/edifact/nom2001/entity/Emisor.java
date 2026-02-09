@@ -1,5 +1,7 @@
-package Beans;
+package mx.com.edifact.nom2001.entity;
 
+import Beans.Certificado;
+import Beans.ExpedidoEn;
 import java.io.InputStream;
 import java.security.PrivateKey;
 
@@ -21,8 +23,6 @@ public class Emisor {
     private String estado;
     private String pais;
     private String codigoPostal;
-    private String certificado;
-    private String nocertificado;
     private String regimenfiscal;
     private String registroPatronal;
     private String passwd;
@@ -31,7 +31,6 @@ public class Emisor {
     private int status;
     private int portal;
     private InputStream logo;
-    private PrivateKey llave;
     private ExpedidoEn expedidoEn;
     private Certificado csd;
     private int version40;
@@ -138,30 +137,6 @@ public class Emisor {
 
     public void setCodigoPostal(String codigoPostal) {
         this.codigoPostal = codigoPostal;
-    }
-
-    public String getCertificado() {
-        return certificado;
-    }
-
-    public void setCertificado(String certificado) {
-        this.certificado = certificado;
-    }
-
-    public String getNocertificado() {
-        return nocertificado;
-    }
-
-    public void setNocertificado(String nocertificado) {
-        this.nocertificado = nocertificado;
-    }
-
-    public PrivateKey getLlave() {
-        return llave;
-    }
-
-    public void setLlave(PrivateKey llave) {
-        this.llave = llave;
     }
 
     public String getRegimenfiscal() {

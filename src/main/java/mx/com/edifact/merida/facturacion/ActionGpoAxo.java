@@ -9,7 +9,7 @@ package mx.com.edifact.merida.facturacion;
 import Beans.Conceptos;
 import Beans.Deduccion;
 import Beans.Emision;
-import Beans.Emisor;
+import mx.com.edifact.nom2001.entity.Emisor;
 import Beans.Empleado;
 import Beans.N9000;
 import Beans.Percepcion;
@@ -24,6 +24,7 @@ import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.List;
 import mx.com.edifact.merida.utilerias.Format;
 import org.apache.commons.codec.binary.Base64;
 import org.apache.log4j.Logger;
@@ -129,9 +130,9 @@ public class ActionGpoAxo {
          
          cotregistro.put("version", "3.2");
          cotregistro.put("fecha", n9000.getTimbreFiscal().getFechaTimbrado());
-         cotregistro.put("nocertificado", emisor.getNocertificado());
+         cotregistro.put("nocertificado", emisor.getCsd().getSerial());
          cotregistro.put("sello", n9000.getTimbreFiscal().getSelloCFD());
-         cotregistro.put("certificado", emisor.getCertificado());
+         cotregistro.put("certificado", emisor.getCsd().getCertificate());
          cotregistro.put("uuid", n9000.getTimbreFiscal().getUUID());
          cotregistro.put("nocertificadosat", n9000.getTimbreFiscal().getNoCertificadoSAT());
          cotregistro.put("sellosat", n9000.getTimbreFiscal().getSelloSAT());
@@ -150,7 +151,7 @@ public class ActionGpoAxo {
         double totPGravado = 0.0;
         double totIsr = 0.0;
         StringBuilder pUnidad = new StringBuilder();
-        ArrayList<Percepcion> percepciones = conceptos.getPercepciones().getPercepcion();
+        List<Percepcion> percepciones = conceptos.getPercepciones().getPercepcion();
         int totalPercepciones = percepciones.size();
         for (int i = 0; i < totalPercepciones; i++)
         {
@@ -170,11 +171,11 @@ public class ActionGpoAxo {
              totEandG.put("isr", n9000.getComprobante().getTotales().get(0).getIsr()); //RAMON
          }else{
              /* INICIO Deducciones */
-            ArrayList<Deduccion> deducciones = conceptos.getDeducciones().getDeduccion();
+            List<Deduccion> deducciones = conceptos.getListaDeducciones();
             int totalDeducciones = deducciones.size();
             for (int i = 0; i < totalDeducciones; i++)
             {
-                String tipo = deducciones.get(i).getDTipoPercepcion();
+                String tipo = deducciones.get(i).getDTipoDeduccion();
                 if(tipo.equals("002")){
                     double pImporte = Double.parseDouble(deducciones.get(i).getDImporte());
                     // percepciones.get(i).getHImportePagado();

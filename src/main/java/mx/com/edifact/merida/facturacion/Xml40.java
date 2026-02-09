@@ -9,7 +9,7 @@ import Beans.Certificado;
 import Beans.CfdiRelacionados;
 import Beans.ConsultaHoraBO;
 import Beans.Emision;
-import Beans.Emisor;
+import mx.com.edifact.nom2001.entity.Emisor;
 import Beans.Empleado;
 import Beans.ExpedidoEn;
 import Beans.N9000;
@@ -115,15 +115,13 @@ public class Xml40 {
         comprobante.setConfirmacion(getValue(emision.getConfirmacion()));
         
         // Nodo CfdiRelacionados
-        CfdiRelacionados cfdiRelacionados = n9000.getComprobante().getCfdiRelacionados();
-        List<String> uuids = cfdiRelacionados.getUuid();
-        int sizeUuids = uuids.size();
-        if (sizeUuids > 0) {
+        List<String> listaCfdiRelacionados = n9000.getComprobante().getListaCfdiRelacionados();
+        if (!listaCfdiRelacionados.isEmpty()) {
             Comprobante.CfdiRelacionados comprobanteCfdiRelacionados = factory.createComprobanteCfdiRelacionados();
             comprobante.getCfdiRelacionados().add(comprobanteCfdiRelacionados);
             comprobanteCfdiRelacionados.setTipoRelacion("04");
             
-            for (String uuid : uuids) {
+            for (String uuid : listaCfdiRelacionados) {
                 Comprobante.CfdiRelacionados.CfdiRelacionado cfdiRelacionado = factory.createComprobanteCfdiRelacionadosCfdiRelacionado();
                 comprobanteCfdiRelacionados.getCfdiRelacionado().add(cfdiRelacionado);
                 cfdiRelacionado.setUUID(getValue(uuid));
@@ -180,8 +178,8 @@ public class Xml40 {
     
     public Document issuerStamp(Document xmlDocument, Certificado certificado) {
         try {
-            byte[] cer = certificado.getCer();
-            byte[] key = certificado.getKey();
+            byte[] cer = "TO-DO".getBytes();
+            byte[] key = "TO-DO".getBytes();
             String password = certificado.getPassword();
             DigitalSignature digSign = new DigitalSignature(cer, key, password);
             digSign.stamp40(xmlDocument);
@@ -291,8 +289,8 @@ public class Xml40 {
 
     public Document sign(Document xmlDocument, Certificado certificado) {
         try {
-            byte[] cer = certificado.getCer();
-            byte[] key = certificado.getKey();
+            byte[] cer = "TO-DO".getBytes();
+            byte[] key = "TO-DO".getBytes();
             String password = certificado.getPassword();
             DigitalSignature digSign = new DigitalSignature(cer, key, password);
             digSign.sign10(xmlDocument);

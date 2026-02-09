@@ -1,17 +1,22 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package Beans;
+
+import jakarta.xml.bind.annotation.XmlAccessType;
+import jakarta.xml.bind.annotation.XmlAccessorType;
+import jakarta.xml.bind.annotation.XmlElement;
+import jakarta.xml.bind.annotation.XmlType;
 
 /**
  *
  * @author rgarcia
  */
+@XmlAccessorType(XmlAccessType.FIELD)
+@XmlType(name = "Informativo")
 public class Informativo {
 
+    @XmlElement(name = "Concepto")
     private String concepto;
+    
+    @XmlElement(name = "Importe")
     private String importe;
 
     public String getConcepto() {

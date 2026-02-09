@@ -140,6 +140,13 @@ public class JPDF {
         setMargin();
     }
     
+    public void createPDF(ByteArrayOutputStream baos) {
+        document = new Document(format);
+        writer = PdfWriter.getInstance(document, baos);
+        getSizes();
+        setMargin();
+    }
+    
     public void createPDF() throws Exception {
         document = new Document(format);
         baos = new ByteArrayOutputStream();
@@ -522,6 +529,24 @@ public class JPDF {
             imagen.setAbsolutePosition(x, y);
             document.add(imagen);
         } catch (DocumentException | IOException ex) {
+            Logger.getLogger(JPDF.class.getName()).log(Level.SEVERE, null, ex);
+        }
+    }
+    
+    public void image(byte[] image, float x, float y, float size){
+        try {
+            Image imagen = Image.getInstance(image);
+            float img_height = imagen.getHeight();
+            if (size != 0){
+                imagen.scalePercent(size);
+                img_height *= (size / 100);
+            }
+            x = x * unit;
+            y = y * unit;
+            y = height - y - img_height;
+            imagen.setAbsolutePosition(x, y);
+            document.add(imagen);
+        } catch (DocumentException | IOException | IllegalArgumentException ex) {
             Logger.getLogger(JPDF.class.getName()).log(Level.SEVERE, null, ex);
         }
     }

@@ -1,8 +1,9 @@
 package mx.com.edifact.merida.facturacion;
 
 import Beans.Conceptos;
-import Beans.Emisor;
+import mx.com.edifact.nom2001.entity.Emisor;
 import Beans.N9000;
+import Beans.Percepcion;
 import Beans.Totales;
 import com.lowagie.text.Element;
 import com.lowagie.text.pdf.PdfPTable;
@@ -45,7 +46,7 @@ public class GeneradorPDF {
         if (totalListaConceptos > 1) {
             for (int i = 1; i < totalListaConceptos; i++) {
                 Conceptos conceptos = listaConceptos.get(i);
-                ArrayList listaPercepciones = conceptos.getPercepciones().getPercepcion();
+                List<Percepcion> listaPercepciones = conceptos.getPercepciones().getPercepcion();
                 int totalPercepciones = listaPercepciones.size();
                 for (int j = 0; j < totalPercepciones; j++) {
                     listaConceptos.get(0).getPercepciones().getPercepcion().add(listaPercepciones.get(j));
@@ -83,7 +84,7 @@ public class GeneradorPDF {
                 pdf.setMargin(10, 10, 10);
                 pdf.addFont(Parametros.getInstance().getWorkDir() + File.separator + "fonts/LiberationSans-Regular.ttf", "LiberationSans");
                 pdf.setFont("LiberationSans", "", 12);
-                pdf.setData(n9000, emisor, qrcode);
+                pdf.setData(n9000.getComprobante(), emisor, n9000.getTimbreFiscal(), qrcode);
                 pdf.setLeyendaTemporal(n9000.getComprobante().getEmision().getLeyenda());
                 pdf.addPage();
                 pdf.setPageBreak(10);
@@ -97,7 +98,7 @@ public class GeneradorPDF {
                 pdf.setMargin(10, 10, 10);
                 pdf.addFont(Parametros.getInstance().getWorkDir() + File.separator + "fonts/LiberationSans-Regular.ttf", "LiberationSans");
                 pdf.setFont("LiberationSans", "", 12);
-                pdf.setData(n9000, emisor, qrcode);
+                pdf.setData(n9000.getComprobante(), emisor, n9000.getTimbreFiscal(), qrcode);
                 pdf.addPage();
                 //pdf.setPageBreak(102);
                 pdf.body();
@@ -115,7 +116,7 @@ public class GeneradorPDF {
                 pdf.setMargin(10, 10, 10);
                 pdf.addFont(Parametros.getInstance().getWorkDir() + File.separator + "fonts/LiberationSans-Regular.ttf", "LiberationSans");
                 pdf.setFont("LiberationSans", "", 12);
-                pdf.setData(n9000, emisor, qrcode);
+                pdf.setData(n9000.getComprobante(), emisor, n9000.getTimbreFiscal(), qrcode);
                 pdf.setBottom(bottom);
                 pdf.addPage();
                 pdf.setPageBreak(pageBreak);
@@ -135,7 +136,7 @@ public class GeneradorPDF {
                 pdf.setMargin(10, 10, 10);
                 pdf.addFont(Parametros.getInstance().getWorkDir() + File.separator + "fonts/LiberationSans-Regular.ttf", "LiberationSans");
                 pdf.setFont("LiberationSans", "", 12);
-                pdf.setData(n9000, emisor, qrcode);
+                pdf.setData(n9000.getComprobante(), emisor, n9000.getTimbreFiscal(), qrcode);
                 pdf.setBottom(bottom);
                 pdf.addPage();
                 pdf.setPageBreak(pageBreak);
@@ -164,7 +165,7 @@ public class GeneradorPDF {
                 pdf.setMargin(10, 10, 10);
                 pdf.addFont(Parametros.getInstance().getWorkDir() + File.separator + "fonts/LiberationSans-Regular.ttf", "LiberationSans");
                 pdf.setFont("LiberationSans", "", 12);
-                pdf.setData(n9000, emisor, qrcode);
+                pdf.setData(n9000.getComprobante(), emisor, n9000.getTimbreFiscal(), qrcode);
                 pdf.addPage();
                 pdf.setPageBreak(122);
                 pdf.body();

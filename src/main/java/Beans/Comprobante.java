@@ -1,19 +1,42 @@
 package Beans;
 
+import jakarta.xml.bind.annotation.XmlAccessType;
+import jakarta.xml.bind.annotation.XmlAccessorType;
+import jakarta.xml.bind.annotation.XmlElement;
+import jakarta.xml.bind.annotation.XmlElementWrapper;
+import jakarta.xml.bind.annotation.XmlType;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
  *
  * @author Uxmal
  */
+@XmlAccessorType(XmlAccessType.FIELD)
+@XmlType(name = "Comprobante")
 public class Comprobante {
+    
+    @XmlElement (name = "Emision")
     private Emision Emision;
+    
+    @XmlElement (name = "LugarExpedicion")
     private ExpedidoEn expedidoEn;
-    private List<Conceptos> Conceptos;
+    
+    @XmlElement (name = "Empleado")
     private Empleado Empleado;
+    
+    @XmlElement (name = "Totales")
     private List<Totales> Totales;
+    
+    @XmlElement (name = "Conceptos")
+    private List<Conceptos> Conceptos;
+    
     private Addenda addenda;
-    private CfdiRelacionados cfdiRelacionados;
+    
+    @XmlElementWrapper(name = "CfdiRelacionados")
+    @XmlElement(name = "UUID")
+    private final List<String> listaCfdiRelacionados = new ArrayList<>();
+    
     private String hashNom2001;
     private String hashUnico;
     
@@ -65,12 +88,8 @@ public class Comprobante {
         this.addenda = addenda;
     }
 
-    public CfdiRelacionados getCfdiRelacionados() {
-        return cfdiRelacionados;
-    }
-
-    public void setCfdiRelacionados(CfdiRelacionados cfdiRelacionados) {
-        this.cfdiRelacionados = cfdiRelacionados;
+    public List<String> getListaCfdiRelacionados() {
+        return listaCfdiRelacionados;
     }
 
     public String getHashNom2001() {

@@ -5,13 +5,15 @@
  */
 package mx.com.edifact.merida.facturacion;
 
-import Beans.Emisor;
+import Beans.Comprobante;
+import mx.com.edifact.nom2001.entity.Emisor;
 import Beans.Empleado;
 import Beans.N9000;
 import Beans.TimbreFiscal;
 import com.lowagie.text.DocumentException;
 import java.awt.Color;
 import java.io.File;
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
@@ -25,10 +27,12 @@ import mx.com.edifact.merida.utilerias.Parametros;
  * @author robinsongarcia
  */
 public class NominaExtPDFJace extends JPDF {
+    
+    private Comprobante aNom2001Comprobante;
+    private byte[] qrcode;
+    private TimbreFiscal aTimbreFiscal;
     private Emisor emisor;
     private Empleado empleado;
-    private N9000 n9000;
-    private InputStream qrcode;
     private String leyendaTemporal;
 
     public void setLeyendaTemporal(String leyendaTemporal) {
@@ -43,12 +47,25 @@ public class NominaExtPDFJace extends JPDF {
         super();
     }
     
-    public void setData(N9000 n9000, Emisor emisor, InputStream qrcode) {
-        this.n9000 = n9000;
+    public void setData(Comprobante aNom2001Comprobante, Emisor emisor, TimbreFiscal aTimbreFiscal, InputStream qrcode){
+        this.aNom2001Comprobante = aNom2001Comprobante;
         this.emisor = emisor;
-        this.qrcode = qrcode;
-        this.empleado = n9000.getComprobante().getEmpleado();
+        this.aTimbreFiscal = aTimbreFiscal;
+        try {
+            this.qrcode = qrcode.readAllBytes();
+        } catch (IOException ex) {
+        }
+        this.empleado = aNom2001Comprobante.getEmpleado();
     }
+    
+    public void setData(Comprobante aNom2001Comprobante, Emisor emisor, TimbreFiscal aTimbreFiscal, byte[] qrcode){
+        this.aNom2001Comprobante = aNom2001Comprobante;
+        this.emisor = emisor;
+        this.aTimbreFiscal = aTimbreFiscal;
+        this.qrcode = qrcode;
+        this.empleado = aNom2001Comprobante.getEmpleado();
+    }
+    
     
     @Override
     public void header() throws DocumentException {
@@ -77,7 +94,7 @@ public class NominaExtPDFJace extends JPDF {
         
         this.setXY(7, this.getY() + 15);
         this.setTextColor(Color.RED);
-        this.cell("SERIE: " +  n9000.getComprobante().getEmision().getSerie() + "   FOLIO: " + n9000.getComprobante().getEmision().getFolio());
+        this.cell("SERIE: " +  aNom2001Comprobante.getEmision().getSerie() + "   FOLIO: " + aNom2001Comprobante.getEmision().getFolio());
         this.ln();
         this.setXY(7, this.getY()   );
         this.setTextColor(Color.BLACK);
@@ -95,7 +112,8 @@ public class NominaExtPDFJace extends JPDF {
     @Override
     public void body() {
         this.setXY(24, this.getY() + 15);
-        this.setFont("", "", 7);String total = n9000.getComprobante().getTotales().get(0).getTotal(); //RAMON
+        this.setFont("", "", 7);
+        String total = aNom2001Comprobante.getTotales().get(0).getTotal(); //RAMON
         this.multiCell("RECIBÍ DE LA SOCIEDAD DENOMINADA " + emisor.getNombre() + ", EN MI CARACTER DE SOCIO INDUSTRIAL, LA CANTIDAD NETA DE " + total + " (*** " + NumberToLetterConverter.convertNumberToLetter(Format.number(total, 2, ".", ""), "M.N.") + " ***) POR CONCEPTO DE ALIMENTOS COMO LO ESTABLECE EL CODIGO CIVIL DEL ESTADO DE YUCATAN Y CONFORME A LAS DISPOSICIONES ESTATUTARIAS DE ESTA SOCIEDAD.", 140, "J", "0");
         this.ln(20);
         this.cell(emisor.getMunicipio() + ", " + emisor.getEstado() + " - " + Format.date(empleado.getFechaPago(), "dd/MM/yyyy") , 0, "C", "0", 2);
@@ -111,7 +129,7 @@ public class NominaExtPDFJace extends JPDF {
     
     @Override
     public void footer() {
-        TimbreFiscal timbreFiscal = n9000.getTimbreFiscal();
+        TimbreFiscal timbreFiscal = aTimbreFiscal;
         
         this.setY(-120);
         this.setFont("", "B", 7);
@@ -149,7 +167,7 @@ public class NominaExtPDFJace extends JPDF {
         this.image(Parametros.getInstance().getWorkDir() + File.separator + "CIF_jace.jpg", 47, y_qrcode + 12f, 50);
         
         this.setXY(45, y_qrcode);
-        boolean leyendasFiscalesTemporal = n9000.getComprobante().getEmision().isLeyendasFiscalesTemporal();
+        boolean leyendasFiscalesTemporal = aNom2001Comprobante.getEmision().isLeyendasFiscalesTemporal();
         if (leyendasFiscalesTemporal && this.leyendaTemporal != null && !this.leyendaTemporal.isEmpty()) {
             this.multiCell(this.leyendaTemporal, 100, "J");
         }

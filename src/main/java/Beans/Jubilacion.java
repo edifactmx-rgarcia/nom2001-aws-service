@@ -1,20 +1,31 @@
 package Beans;
 
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
+import jakarta.xml.bind.annotation.XmlAccessType;
+import jakarta.xml.bind.annotation.XmlAccessorType;
+import jakarta.xml.bind.annotation.XmlElement;
+import jakarta.xml.bind.annotation.XmlType;
 
 /**
  *
  * @author LuisSulu
  */
+@XmlAccessorType(XmlAccessType.FIELD)
+@XmlType(name = "JubilacionPensionRetiro")
 public class Jubilacion {
+
+    @XmlElement(name = "IngresoAcumulable")
     private String IngresoAcumulable;
+    
+    @XmlElement(name = "IngresoNoAcumulable")
     private String IngresoNoAcumulable;
+    
+    @XmlElement(name = "TotalUnaExhibicion")
     private String TotalUnaExhibicion;
+    
+    @XmlElement(name = "TotalParcialidad")
     private String TotalParcialidad;
+    
+    @XmlElement(name = "MontoDiario")
     private String MontoDiario;
 
     public String getIngresoAcumulable() {

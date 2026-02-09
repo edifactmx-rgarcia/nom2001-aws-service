@@ -5,14 +5,8 @@
  */
 package mx.com.edifact.merida.nom2001;
 
-import Beans.Emisor;
-import java.lang.management.ManagementFactory;
-import java.util.Set;
-import javax.management.MBeanAttributeInfo;
-import javax.management.MBeanInfo;
-import javax.management.MBeanServer;
-import javax.management.ObjectName;
-import mx.com.edifact.merida.admin.AdminEmisor;
+import mx.com.edifact.nom2001.dao.EmisorDAO;
+import mx.com.edifact.nom2001.entity.Emisor;
 import org.apache.log4j.Logger;
 import static org.junit.Assert.assertNotNull;
 
@@ -26,8 +20,8 @@ public class TestStamping {
     
     public static void main(String[] args) throws Exception {
         // Primero cargar la info del emisor
-        AdminEmisor aEmisorDao = new AdminEmisor ();
-        Emisor aEmisor = aEmisorDao.cargar ("IIA040805DZ4");
+        EmisorDAO aEmisorDao = new EmisorDAO ();
+        Emisor aEmisor = aEmisorDao.buscarPorRfc("IIA040805DZ4");
         
         assertNotNull (aEmisor); 
     }

@@ -1,14 +1,15 @@
 package mx.com.edifact.merida.facturacion;
 
+import Beans.Comprobante;
 import Beans.Deduccion;
-import Beans.Emisor;
+import mx.com.edifact.nom2001.entity.Emisor;
 import Beans.ExpedidoEn;
 import Beans.Informativo;
-import Beans.Informativos;
-import Beans.N9000;
 import Beans.OtroPago;
 import Beans.Percepcion;
+import Beans.TimbreFiscal;
 import com.lowagie.text.DocumentException;
+import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -17,6 +18,7 @@ import mx.com.edifact.merida.utilerias.Format;
 import mx.com.edifact.merida.utilerias.JPDF;
 import mx.com.edifact.merida.utilerias.NumberToLetterConverter;
 import mx.com.edifact.merida.utilerias.Utils;
+import mx.com.edifact.nom2001.xml.util.StringUtils;
 import org.joda.time.DateTime;
 import org.joda.time.Period;
 import org.joda.time.PeriodType;
@@ -27,8 +29,10 @@ import org.joda.time.PeriodType;
  * @author RobinsonGarcia
  */
 public class NominaExtPDF12 extends JPDF {
-    private N9000 n9000;
-    private InputStream qrcode;
+    
+    private Comprobante aNom2001Comprobante;
+    private byte[] qrcode;
+    private TimbreFiscal aTimbreFiscal;
     private Emisor emisor;
     private boolean hayConceptos = true;
     //Datos para la separación por columnas
@@ -42,9 +46,20 @@ public class NominaExtPDF12 extends JPDF {
     private String totalAXO;
     private float bottom = 152;
     
-    public void setData(N9000 n9000, Emisor emisor, InputStream qrcode){
-        this.n9000 = n9000;
+    public void setData(Comprobante aNom2001Comprobante, Emisor emisor, TimbreFiscal aTimbreFiscal, InputStream qrcode){
+        this.aNom2001Comprobante = aNom2001Comprobante;
         this.emisor = emisor;
+        this.aTimbreFiscal = aTimbreFiscal;
+        try {
+            this.qrcode = qrcode.readAllBytes();
+        } catch (IOException ex) {
+        }
+    }
+    
+    public void setData(Comprobante aNom2001Comprobante, Emisor emisor, TimbreFiscal aTimbreFiscal, byte[] qrcode){
+        this.aNom2001Comprobante = aNom2001Comprobante;
+        this.emisor = emisor;
+        this.aTimbreFiscal = aTimbreFiscal;
         this.qrcode = qrcode;
     }
     
@@ -72,81 +87,39 @@ public class NominaExtPDF12 extends JPDF {
         this.setFont("", "B", 8);
         this.cell("RECIBO");
         this.setXY(148,5);  
-        this.cell("Fecha Emisión: "+Format.date( n9000.getComprobante().getEmision().getFechaEmision(), "dd-MM-yyyy"));
-        this.setXY(148,10);  
-        this.cell("Serie: "+n9000.getComprobante().getEmision().getSerie()+"-"+n9000.getComprobante().getEmision().getFolio());
+        this.cell("Fecha Emisión: "+Format.date( aNom2001Comprobante.getEmision().getFechaEmision(), "dd-MM-yyyy"));
+        this.setXY(148,10);
+        this.cell("Serie: "+aNom2001Comprobante.getEmision().getSerie()+"-"+aNom2001Comprobante.getEmision().getFolio());
         this.setXY(0,bottomEmisor);  
         this.setFont("", "", 7);
         this.cell("RFC: "+emisor.getRFC(), 50, "L", "", 2);
         String emisorRegimenFiscal = emisor.getRegimenfiscal();
         switch(emisorRegimenFiscal) {
-            case "601":
-                emisorRegimenFiscal = emisorRegimenFiscal + " General de Ley Personas Morales";
-                break;
-            case "603":
-                emisorRegimenFiscal = emisorRegimenFiscal + " Personas Morales con Fines no Lucrativos";
-                break;
-            case "605":
-                emisorRegimenFiscal = emisorRegimenFiscal + " Sueldos y Salarios e Ingresos Asimilados a Salarios";
-                break;
-            case "606":
-                emisorRegimenFiscal = emisorRegimenFiscal + " Arrendamiento";
-                break;
-            case "608":
-                emisorRegimenFiscal = emisorRegimenFiscal + " Demás ingresos";
-                break;
-            case "609":
-                emisorRegimenFiscal = emisorRegimenFiscal + " Consolidación";
-                break;
-            case "610":
-                emisorRegimenFiscal = emisorRegimenFiscal + " Residentes en el Extranjero sin Establecimiento Permanente en México";
-                break;
-            case "611":
-                emisorRegimenFiscal = emisorRegimenFiscal + " Ingresos por Dividendos (socios y accionistas)";
-                break;
-            case "612":
-                emisorRegimenFiscal = emisorRegimenFiscal + " Personas Físicas con Actividades Empresariales y Profesionales";
-                break;
-            case "614":
-                emisorRegimenFiscal = emisorRegimenFiscal + " Ingresos por intereses";
-                break;
-            case "616":
-                emisorRegimenFiscal = emisorRegimenFiscal + " Sin obligaciones fiscales";
-                break;
-            case "620":
-                emisorRegimenFiscal = emisorRegimenFiscal + " Sociedades Cooperativas de Producción que optan por diferir sus ingresos";
-                break;
-            case "621":
-                emisorRegimenFiscal = emisorRegimenFiscal + " Incorporación Fiscal";
-                break;
-            case "622":
-                emisorRegimenFiscal = emisorRegimenFiscal + " Actividades Agrícolas, Ganaderas, Silvícolas y Pesqueras";
-                break;
-            case "623":
-                emisorRegimenFiscal = emisorRegimenFiscal + " Opcional para Grupos de Sociedades";
-                break;
-            case "624":
-                emisorRegimenFiscal = emisorRegimenFiscal + " Coordinados";
-                break;
-            case "628":
-                emisorRegimenFiscal = emisorRegimenFiscal + " Hidrocarburos";
-                break;
-            case "607":
-                emisorRegimenFiscal = emisorRegimenFiscal + " Régimen de Enajenación o Adquisición de Bienes";
-                break;
-            case "629":
-                emisorRegimenFiscal = emisorRegimenFiscal + " De los Regímenes Fiscales Preferentes y de las Empresas Multinacionales";
-                break;
-            case "630":
-                emisorRegimenFiscal = emisorRegimenFiscal + " Enajenación de acciones en bolsa de valores";
-                break;
-            case "615":
-                emisorRegimenFiscal = emisorRegimenFiscal + " Régimen de los ingresos por obtención de premios";
-                break;
+            case "601" -> emisorRegimenFiscal += " General de Ley Personas Morales";
+            case "603" -> emisorRegimenFiscal += " Personas Morales con Fines no Lucrativos";
+            case "605" -> emisorRegimenFiscal += " Sueldos y Salarios e Ingresos Asimilados a Salarios";
+            case "606" -> emisorRegimenFiscal += " Arrendamiento";
+            case "608" -> emisorRegimenFiscal += " Demás ingresos";
+            case "609" -> emisorRegimenFiscal += " Consolidación";
+            case "610" -> emisorRegimenFiscal += " Residentes en el Extranjero sin Establecimiento Permanente en México";
+            case "611" -> emisorRegimenFiscal += " Ingresos por Dividendos (socios y accionistas)";
+            case "612" -> emisorRegimenFiscal += " Personas Físicas con Actividades Empresariales y Profesionales";
+            case "614" -> emisorRegimenFiscal += " Ingresos por intereses";
+            case "615" -> emisorRegimenFiscal += " Régimen de los ingresos por obtención de premios";
+            case "616" -> emisorRegimenFiscal += " Sin obligaciones fiscales";
+            case "620" -> emisorRegimenFiscal += " Sociedades Cooperativas de Producción que optan por diferir sus ingresos";
+            case "621" -> emisorRegimenFiscal += " Incorporación Fiscal";
+            case "622" -> emisorRegimenFiscal += " Actividades Agrícolas, Ganaderas, Silvícolas y Pesqueras";
+            case "623" -> emisorRegimenFiscal += " Opcional para Grupos de Sociedades";
+            case "624" -> emisorRegimenFiscal += " Coordinados";
+            case "628" -> emisorRegimenFiscal += " Hidrocarburos";
+            case "607" -> emisorRegimenFiscal += " Régimen de Enajenación o Adquisición de Bienes";
+            case "629" -> emisorRegimenFiscal += " De los Regímenes Fiscales Preferentes y de las Empresas Multinacionales";
+            case "630" -> emisorRegimenFiscal += " Enajenación de acciones en bolsa de valores";
         }
         this.cell("Régimen Fiscal: " + emisorRegimenFiscal, 0, "L", "", 2);
-        if (!n9000.getComprobante().getEmision().getRegPatronal().isEmpty())
-            this.cell("Reg.Pat.: "+n9000.getComprobante().getEmision().getRegPatronal(), 40, "L", "", 2);
+        if (StringUtils.isNotEmpty(aNom2001Comprobante.getEmision().getRegPatronal()) )
+            this.cell("Reg.Pat.: "+aNom2001Comprobante.getEmision().getRegPatronal(), 40, "L", "", 2);
         this.setFont("", "B", 8);
         this.cell("Domicilio fiscal:", 40, "L", "", 2);
         this.setFont("", "", 8);
@@ -172,7 +145,7 @@ public class NominaExtPDF12 extends JPDF {
         this.multiCell(ciudad.toString());
         float max_domicilio = this.getY();
         this.setXY(130, bottomEmisor);
-        ExpedidoEn expedidoEn = n9000.getComprobante().getExpedidoEn();
+        ExpedidoEn expedidoEn = aNom2001Comprobante.getExpedidoEn();
         if (expedidoEn != null && !expedidoEn.getPais().isEmpty()) {
             StringBuilder lugarExpedicion = new StringBuilder();
             lugarExpedicion.append("Lugar de expedicion:\n");
@@ -188,7 +161,8 @@ public class NominaExtPDF12 extends JPDF {
                 lugarExpedicion.append(expedidoEn.getMunicipio());
             if (!limpiar(expedidoEn.getEstado()).isEmpty())
                 lugarExpedicion.append(", ").append(expedidoEn.getEstado());
-            lugarExpedicion.append(", ").append(expedidoEn.getPais());
+            if (!limpiar(expedidoEn.getPais()).isEmpty())
+                lugarExpedicion.append(", ").append(expedidoEn.getPais());
             if (!limpiar(expedidoEn.getCodigopostal()).isEmpty())
                 lugarExpedicion.append(" C.P. ").append(expedidoEn.getCodigopostal());
             this.multiCell(lugarExpedicion.toString());
@@ -198,71 +172,53 @@ public class NominaExtPDF12 extends JPDF {
         this.line(10, linea1, 205.9f, linea1);
         
         this.setXY(0,linea1+1);
-        if (!n9000.getComprobante().getEmpleado().getNumEmpleado().isEmpty())
-            this.cell("Clave: "+n9000.getComprobante().getEmpleado().getNumEmpleado(), 50, "L", "", 1);
-        this.cell("Nombre: "+n9000.getComprobante().getEmpleado().getNombreEmpleado(), 50, "L", "", 1);
-        this.cell("R.F.C.: "+n9000.getComprobante().getEmpleado().getRfcEmpleado(), 50, "L", "", 1);
-        if (!n9000.getComprobante().getEmpleado().getDepartamento().isEmpty())
-            this.cell("Depto.: "+n9000.getComprobante().getEmpleado().getDepartamento(), 50, "L", "", 1);
-        this.cell("Periodo del: "+Format.date(n9000.getComprobante().getEmpleado().getFechaInicialPago(), "dd-MM-yyyy")+" al: "+Format.date(n9000.getComprobante().getEmpleado().getFechaFinalPago(), "dd-MM-yyyy"), 70, "L", "", 0);
-        String tipoNomina = n9000.getComprobante().getTotales().get(0).getTipoNomina();
+        if (StringUtils.isNotEmpty(aNom2001Comprobante.getEmpleado().getNumEmpleado()))
+            this.cell("Clave: "+aNom2001Comprobante.getEmpleado().getNumEmpleado(), 50, "L", "", 1);
+        this.cell("Nombre: "+aNom2001Comprobante.getEmpleado().getNombreEmpleado(), 50, "L", "", 1);
+        this.cell("R.F.C.: "+aNom2001Comprobante.getEmpleado().getRfcEmpleado(), 50, "L", "", 1);
+        if (StringUtils.isNotEmpty(aNom2001Comprobante.getEmpleado().getDepartamento()))
+            this.cell("Depto.: "+aNom2001Comprobante.getEmpleado().getDepartamento(), 50, "L", "", 1);
+        this.cell("Periodo del: "+Format.date(aNom2001Comprobante.getEmpleado().getFechaInicialPago(), "dd-MM-yyyy")+" al: "+Format.date(aNom2001Comprobante.getEmpleado().getFechaFinalPago(), "dd-MM-yyyy"), 70, "L", "", 0);
+        String tipoNomina = aNom2001Comprobante.getTotales().get(0).getTipoNomina();
         if (tipoNomina.equals("O")) {
             this.cell("Nómina Ordinaria", 100, "L", "", 2);
         } else {
             this.cell("Nómina Extraordinaria", 100, "L", "", 2);
         }
-        if (!n9000.getComprobante().getEmpleado().getTipoSalario().isEmpty())
-            this.cell("Tipo de Salario: " + n9000.getComprobante().getEmpleado().getTipoSalario(), 50, "L", "", 1);
-        this.cell("Días Pagados: " + n9000.getComprobante().getEmpleado().getNumDiasPagados(), 50, "L", "", 1);
-        this.cell("Tipo de Contrato: " + n9000.getComprobante().getEmpleado().getTipoContrato(), 50, "L", "", 1);
+        if (StringUtils.isNotEmpty(aNom2001Comprobante.getEmpleado().getTipoSalario()))
+            this.cell("Tipo de Salario: " + aNom2001Comprobante.getEmpleado().getTipoSalario(), 50, "L", "", 1);
+        this.cell("Días Pagados: " + aNom2001Comprobante.getEmpleado().getNumDiasPagados(), 50, "L", "", 1);
+        this.cell("Tipo de Contrato: " + aNom2001Comprobante.getEmpleado().getTipoContrato(), 50, "L", "", 1);
         // tipo  jornada
-        String tipoJornada = n9000.getComprobante().getEmpleado().getTipoJornada();
-        if (!tipoJornada.isEmpty()) {
+        String tipoJornada = aNom2001Comprobante.getEmpleado().getTipoJornada();
+        if (StringUtils.isNotEmpty(tipoJornada)) {
             switch (tipoJornada) {
-                case "01":
-                    tipoJornada = tipoJornada + " Diurna";
-                    break;
-                case "02":
-                    tipoJornada = tipoJornada + " Nocturna";
-                    break;
-                case "03":
-                    tipoJornada = tipoJornada + " Mixta";
-                    break;
-                case "04":
-                    tipoJornada = tipoJornada + " Por hora";
-                    break;
-                case "05":
-                    tipoJornada = tipoJornada + " Reducida";
-                    break;
-                case "06":
-                    tipoJornada = tipoJornada + " Continuada";
-                    break;
-                case "07":
-                    tipoJornada = tipoJornada + " Partida";
-                    break;
-                case "08":
-                    tipoJornada = tipoJornada + " Por turnos";
-                    break;
-                case "99":
-                    tipoJornada = tipoJornada + " Otra jornada";
-                    break;
+                case "01" -> tipoJornada += " Diurna";
+                case "02" -> tipoJornada += " Nocturna";
+                case "03" -> tipoJornada += " Mixta";
+                case "04" -> tipoJornada += " Por hora";
+                case "05" -> tipoJornada += " Reducida";
+                case "06" -> tipoJornada += " Continuada";
+                case "07" -> tipoJornada += " Partida";
+                case "08" -> tipoJornada += " Por turnos";
+                case "99" -> tipoJornada += " Otra jornada";
             }
             this.cell("Tipo de Jornada: " + tipoJornada, 50, "L", "", 2);
         }
         float max = this.getY();
         this.setXY(130,linea1+1);
-        this.cell("CURP: "+n9000.getComprobante().getEmpleado().getCURP(), 50, "L", "", 1);
-        if (!n9000.getComprobante().getEmpleado().getNumSeguridadSocial().isEmpty())
-            this.cell("N.S.S.: "+n9000.getComprobante().getEmpleado().getNumSeguridadSocial(), 50, "L", "", 1);
-        if (!n9000.getComprobante().getEmpleado().getSalarioDiario().isEmpty())
-            this.cell("S.D.: "+Format.number(n9000.getComprobante().getEmpleado().getSalarioDiario(), 2), 50, "L", "", 1);
+        this.cell("CURP: "+aNom2001Comprobante.getEmpleado().getCURP(), 50, "L", "", 1);
+        if (StringUtils.isNotEmpty(aNom2001Comprobante.getEmpleado().getNumSeguridadSocial()))
+            this.cell("N.S.S.: "+aNom2001Comprobante.getEmpleado().getNumSeguridadSocial(), 50, "L", "", 1);
+        if (!StringUtils.isNotEmpty(aNom2001Comprobante.getEmpleado().getSalarioDiario()))
+            this.cell("S.D.: "+Format.number(aNom2001Comprobante.getEmpleado().getSalarioDiario(), 2), 50, "L", "", 1);
         boolean is_sbc = false; 
-        if (!n9000.getComprobante().getEmpleado().getSalarioBaseCotApor().isEmpty()) {
-            this.cell("S.B.C.: "+Format.number(n9000.getComprobante().getEmpleado().getSalarioBaseCotApor(), 2), 32, "L", "", 0);
+        if (StringUtils.isNotEmpty(aNom2001Comprobante.getEmpleado().getSalarioBaseCotApor())) {
+            this.cell("S.B.C.: "+Format.number(aNom2001Comprobante.getEmpleado().getSalarioBaseCotApor(), 2), 32, "L", "", 0);
             is_sbc = true;
         }
-        String salarioDiarioIntegrado = n9000.getComprobante().getEmpleado().getSalarioDiarioIntegrado();
-        if (!salarioDiarioIntegrado.isEmpty() && !salarioDiarioIntegrado.startsWith("*")) {
+        String salarioDiarioIntegrado = aNom2001Comprobante.getEmpleado().getSalarioDiarioIntegrado();
+        if (StringUtils.isNotEmpty(salarioDiarioIntegrado) && !salarioDiarioIntegrado.startsWith("*")) {
             this.cell("S.D.I.: "+Format.number(salarioDiarioIntegrado, 2), 0, "L", "", 2);
             this.setX(130);
         } else if (is_sbc) {
@@ -271,20 +227,20 @@ public class NominaExtPDF12 extends JPDF {
         /**
          * No imprimir estos valores cuando se solicite explicitamente 2021-05-26
          */
-        if (n9000.getComprobante().getEmpleado().isFechaInicioRelLaboralPDF()) {
-            String fechaOpcional = n9000.getComprobante().getEmpleado().getFechaOpcional();
-            if (!fechaOpcional.isEmpty() && fechaOpcional.startsWith("Fecha de alta")) {
-                if (!n9000.getComprobante().getEmpleado().getFechaInicioRelLaboral().isEmpty()) {
-                    this.cell("F. Antigüedad: "+Format.date(n9000.getComprobante().getEmpleado().getFechaInicioRelLaboral(), "dd-MM-yyyy"), 50, "L", "", 1);
+        if (aNom2001Comprobante.getEmpleado().isFechaInicioRelLaboralPDF()) {
+            String fechaOpcional = aNom2001Comprobante.getEmpleado().getFechaOpcional();
+            if (StringUtils.isNotEmpty(fechaOpcional) && fechaOpcional.startsWith("Fecha de alta")) {
+                if (StringUtils.isNotEmpty(aNom2001Comprobante.getEmpleado().getFechaInicioRelLaboral())) {
+                    this.cell("F. Antigüedad: "+Format.date(aNom2001Comprobante.getEmpleado().getFechaInicioRelLaboral(), "dd-MM-yyyy"), 50, "L", "", 1);
                 }
 
             } else {
-                if (!n9000.getComprobante().getEmpleado().getFechaInicioRelLaboral().isEmpty()) {
-                    this.cell("F. Ingreso: "+Format.date(n9000.getComprobante().getEmpleado().getFechaInicioRelLaboral(), "dd-MM-yyyy"), 50, "L", "", 1);
+                if (StringUtils.isNotEmpty(aNom2001Comprobante.getEmpleado().getFechaInicioRelLaboral())) {
+                    this.cell("F. Ingreso: "+Format.date(aNom2001Comprobante.getEmpleado().getFechaInicioRelLaboral(), "dd-MM-yyyy"), 50, "L", "", 1);
                 }
             }
             //dato FechaOpcional
-            if (!fechaOpcional.isEmpty()) {
+            if (StringUtils.isNotEmpty(fechaOpcional)) {
                 this.cell(fechaOpcional, 50, "L", "", 1);
             }
         }
@@ -292,13 +248,13 @@ public class NominaExtPDF12 extends JPDF {
         /**
          * No imprimir estos valores cuando se solicite explicitamente 2021-05-26
          */
-        if (n9000.getComprobante().getEmpleado().isAntiguedadPDF()) {
+        if (aNom2001Comprobante.getEmpleado().isAntiguedadPDF()) {
             // Antigüedad en años
             /*Calcular la antiguedad 2020-02-19*/ 
-            // String antiguedad = n9000.getComprobante().getEmpleado().getAntiguedad();
+            // String antiguedad = aNom2001Comprobante.getEmpleado().getAntiguedad();
             // antiguedad = antiguedad.replaceAll("P", "").replaceAll("W", "");
-            if (n9000.getComprobante().getEmpleado().getFechaInicioRelLaboral() != null && !n9000.getComprobante().getEmpleado().getFechaInicioRelLaboral().isEmpty()) {
-                Period antiguedad = new Period(new DateTime(n9000.getComprobante().getEmpleado().getFechaInicioRelLaboral()),	new DateTime(n9000.getComprobante().getEmpleado().getFechaFinalPago()), PeriodType.yearMonthDay());
+            if (StringUtils.isNotEmpty(aNom2001Comprobante.getEmpleado().getFechaInicioRelLaboral())) {
+                Period antiguedad = new Period(new DateTime(aNom2001Comprobante.getEmpleado().getFechaInicioRelLaboral()),	new DateTime(aNom2001Comprobante.getEmpleado().getFechaFinalPago()), PeriodType.yearMonthDay());
                 StringBuilder formatoAntiguedad = new StringBuilder();
                 if (antiguedad.getYears() == 1) {
                     formatoAntiguedad.append(antiguedad.getYears()).append(" AÑO ");
@@ -321,86 +277,44 @@ public class NominaExtPDF12 extends JPDF {
             }
         }
         
-        this.cell(n9000.getComprobante().getTotales().get(0).getLotedenomina(), 50, "L", "", 1); //RAMON
-        String periodicidadPago = n9000.getComprobante().getEmpleado().getPeriodicidadPago();
+        this.cell(aNom2001Comprobante.getTotales().get(0).getLotedenomina(), 50, "L", "", 1); //RAMON
+        String periodicidadPago = aNom2001Comprobante.getEmpleado().getPeriodicidadPago();
         switch (periodicidadPago) {
-            case "01":
-                periodicidadPago = periodicidadPago + " Diario";
-                break;
-            case "02":
-                periodicidadPago = periodicidadPago + " Semanal";
-                break;
-            case "03":
-                periodicidadPago = periodicidadPago + " Catorcenal";
-                break;
-            case "04":
-                periodicidadPago = periodicidadPago + " Quincenal";
-                break;
-            case "05":
-                periodicidadPago = periodicidadPago + " Mensual";
-                break;
-            case "06":
-                periodicidadPago = periodicidadPago + " Bimestral";
-                break;
-            case "07":
-                periodicidadPago = periodicidadPago + " Unidad obra";
-                break;
-            case "08":
-                periodicidadPago = periodicidadPago + " Comisión";
-                break;
-            case "09":
-                periodicidadPago = periodicidadPago + " Precio alzado";
-                break;
-            case "99":
-                periodicidadPago = periodicidadPago + " Otra Periodicidad";
-                break;
+            case "01" -> periodicidadPago += " Diario";
+            case "02" -> periodicidadPago += " Semanal";
+            case "03" -> periodicidadPago += " Catorcenal";
+            case "04" -> periodicidadPago += " Quincenal";
+            case "05" -> periodicidadPago += " Mensual";
+            case "06" -> periodicidadPago += " Bimestral";
+            case "07" -> periodicidadPago += " Unidad obra";
+            case "08" -> periodicidadPago += " Comisión";
+            case "09" -> periodicidadPago += " Precio alzado";
+            case "99" -> periodicidadPago += " Otra Periodicidad";
         }
         this.cell("Periodicidad: " + periodicidadPago, 50, "L", "", 2);
         max = Math.max(max, this.getY());
-        String tipoRegimen = n9000.getComprobante().getEmpleado().getTipoRegimen().trim();
+        String tipoRegimen = aNom2001Comprobante.getEmpleado().getTipoRegimen().trim();
         int regimen = Integer.valueOf(tipoRegimen);
         switch (regimen) {
-            case 2:
-                tipoRegimen = "Sueldos";
-                break;
-            case 3:
-                tipoRegimen = "Jubilados";
-                break;
-            case 4:
-                tipoRegimen = "Pensionados";
-                break;
-            case 5:
-                tipoRegimen = "Asimilados Miembros Sociedades Cooperativas Produccion";
-                break;
-            case 6:
-                tipoRegimen = "Asimilados Integrantes Sociedades Asociaciones Civiles";
-                break;
-            case 7:
-                tipoRegimen = "Asimilados Miembros consejos";
-                break;
-            case 8:
-                tipoRegimen = "Asimilados comisionistas";
-                break;
-            case 9:
-                tipoRegimen = "Asimilados Honorarios";
-                break;
-            case 10:
-                tipoRegimen = "Asimilados acciones";
-                break;
-            case 11:
-                tipoRegimen = "Asimilados otros";
-                break;
-            case 99:
-                tipoRegimen = "Otro Regimen";
-                break;
+            case 2 -> tipoRegimen = "Sueldos";
+            case 3 -> tipoRegimen = "Jubilados";
+            case 4 -> tipoRegimen = "Pensionados";
+            case 5 -> tipoRegimen = "Asimilados Miembros Sociedades Cooperativas Produccion";
+            case 6 -> tipoRegimen = "Asimilados Integrantes Sociedades Asociaciones Civiles";
+            case 7 -> tipoRegimen = "Asimilados Miembros consejos";
+            case 8 -> tipoRegimen = "Asimilados comisionistas";
+            case 9 -> tipoRegimen = "Asimilados Honorarios";
+            case 10 -> tipoRegimen = "Asimilados acciones";
+            case 11 -> tipoRegimen = "Asimilados otros";
+            case 99 -> tipoRegimen = "Otro Regimen";
         }
         this.setY(max);
-        if (!n9000.getComprobante().getEmpleado().getPuesto().isEmpty())
-            this.cell("Puesto: " + n9000.getComprobante().getEmpleado().getPuesto(), 0, "L", "", 2);
+        if (StringUtils.isNotEmpty(aNom2001Comprobante.getEmpleado().getPuesto()))
+            this.cell("Puesto: " + aNom2001Comprobante.getEmpleado().getPuesto(), 0, "L", "", 2);
         this.multiCell("Régimen del Trabajador: " + tipoRegimen);
         
         // Agregar conceptos informativos
-        List<Informativo> informativos = n9000.getComprobante().getConceptos().get(0).getInformativos().getInformativos();
+        List<Informativo> informativos = aNom2001Comprobante.getConceptos().get(0).getListaInformativos();
         for (Informativo informativo : informativos) {
             this.multiCell(informativo.getConcepto() + ": " + Utils.getDecimal(informativo.getImporte()));
         }
@@ -460,7 +374,7 @@ public class NominaExtPDF12 extends JPDF {
                     Percepcion concepto = (Percepcion) objPercepciones2;
                     this.setFont("", "");
                     contAdicionales++;
-                    if (primero && n9000.getComprobante().getEmision().isPercepcionesAdicionales()) {
+                    if (primero && aNom2001Comprobante.getEmision().getTitulos().isPercepcionesAdicionales()) {
                         this.setFont("", "B");
                         this.cell("* PRESTACIONES ADICIONALES");
                         this.setFont("", "");
@@ -477,7 +391,7 @@ public class NominaExtPDF12 extends JPDF {
                     OtroPago concepto = (OtroPago) objPercepciones2;
                     this.setFont("", "");
                     contAdicionales++;
-                    if (primeroOP && n9000.getComprobante().getEmision().isOtrosPagos()) {
+                    if (primeroOP && aNom2001Comprobante.getEmision().getTitulos().isOtrosPagos()) {
                         this.setFont("", "B");
                         this.cell("* OTROS PAGOS");
                         this.setFont("", "");
@@ -497,7 +411,7 @@ public class NominaExtPDF12 extends JPDF {
                 Deduccion concepto = arrDeducciones2.get(i);
                 this.setFont("", "");
                 contAdicionales++;
-                if (primeraDeduccion && n9000.getComprobante().getEmision().isDeduccionesInformativas()) {
+                if (primeraDeduccion && aNom2001Comprobante.getEmision().getTitulos().isDeduccionesInformativas()) {
                     this.setFont("", "B");
                     this.cell("* DEDUCCIONES INFORMATIVAS");
                     this.setFont("", "");
@@ -505,7 +419,7 @@ public class NominaExtPDF12 extends JPDF {
                 }
                 BigDecimal total = new BigDecimal(concepto.getDImporte());
                 totalDeduccionesAdicionales = totalDeduccionesAdicionales.add(total);
-                this.cell(concepto.getDTipoPercepcion() +" " + concepto.getDClave()+ " " + concepto.getDConcepto() , w[0] + w[1], "L");
+                this.cell(concepto.getDTipoDeduccion()+" " + concepto.getDClave()+ " " + concepto.getDConcepto() , w[0] + w[1], "L");
                 this.cell("$ "+ Format.number(String.valueOf(total), 2) , w[2], "R");
                 this.ln();
             }
@@ -528,9 +442,9 @@ public class NominaExtPDF12 extends JPDF {
                     // totalPercepcionesAdicionales = totalPercepcionesAdicionales.add(total);
                     this.cell(concepto.getTipoOtroPago() +" " + concepto.getClave()+ " " + concepto.getConcepto() , w[0] + w[1], "L");
                     this.cell("$ "+ Format.number(String.valueOf(total), 2) , w[2], "R");
-                    if (concepto.getSubsidioCausado() != null && !concepto.getSubsidioCausado().isEmpty()) {
+                    if (!concepto.getSubsidioCausado().isEmpty()) {
                         this.ln();
-                        BigDecimal subsidioCausado = new BigDecimal(concepto.getSubsidioCausado());
+                        BigDecimal subsidioCausado = new BigDecimal(concepto.getSubsidioCausado().getFirst());
                         this.cell(" - Subsidio causado", w[0] + w[1], "L");
                         this.cell("$ "+ Format.number(String.valueOf(subsidioCausado), 2) , w[2], "R");
                     }
@@ -544,19 +458,19 @@ public class NominaExtPDF12 extends JPDF {
             max = this.getY();
             left = this.getY();
             //Right
-            BigDecimal totalOtrosPagos = n9000.getComprobante().getTotales().get(0).getTotalOtrosPagos().isEmpty() ? new BigDecimal("0") : new BigDecimal(n9000.getComprobante().getTotales().get(0).getTotalOtrosPagos()); //RAMON
+            BigDecimal totalOtrosPagos = aNom2001Comprobante.getTotales().get(0).getTotalOtrosPagos().isEmpty() ? new BigDecimal("0") : new BigDecimal(aNom2001Comprobante.getTotales().get(0).getTotalOtrosPagos()); //RAMON
             
-            BigDecimal totalpexc = n9000.getComprobante().getTotales().get(0).getPTotalExento().isEmpty() ? new BigDecimal("0") : new BigDecimal(n9000.getComprobante().getTotales().get(0).getPTotalExento()); //RAMON
-            BigDecimal totalpgra = n9000.getComprobante().getTotales().get(0).getPTotalGravado().isEmpty() ? new BigDecimal("0") : new BigDecimal(n9000.getComprobante().getTotales().get(0).getPTotalGravado()); //RAMON
+            BigDecimal totalpexc = aNom2001Comprobante.getTotales().get(0).getPTotalExento().isEmpty() ? new BigDecimal("0") : new BigDecimal(aNom2001Comprobante.getTotales().get(0).getPTotalExento()); //RAMON
+            BigDecimal totalpgra = aNom2001Comprobante.getTotales().get(0).getPTotalGravado().isEmpty() ? new BigDecimal("0") : new BigDecimal(aNom2001Comprobante.getTotales().get(0).getPTotalGravado()); //RAMON
             BigDecimal totalp = totalpexc.add(totalpgra).add(totalOtrosPagos).subtract(totalPercepcionesAdicionales);
 
-            //float totaldexc = n9000.getComprobante().getTotales().getDTotalExento().isEmpty() ? 0.0f : Float.parseFloat(n9000.getComprobante().getTotales().getDTotalExento());
-            //float totaldgra = n9000.getComprobante().getTotales().getDTotalGravado().isEmpty() ? 0.0f : Float.parseFloat(n9000.getComprobante().getTotales().getDTotalGravado());
+            //float totaldexc = aNom2001Comprobante.getTotales().getDTotalExento().isEmpty() ? 0.0f : Float.parseFloat(aNom2001Comprobante.getTotales().getDTotalExento());
+            //float totaldgra = aNom2001Comprobante.getTotales().getDTotalGravado().isEmpty() ? 0.0f : Float.parseFloat(aNom2001Comprobante.getTotales().getDTotalGravado());
             //float totald = totaldexc+ totaldgra;
-            BigDecimal totald = n9000.getComprobante().getTotales().get(0).getTotalDeduccion().isEmpty() ? new BigDecimal("0") : new BigDecimal(n9000.getComprobante().getTotales().get(0).getTotalDeduccion()); //RAMON
-            BigDecimal isr = new BigDecimal(n9000.getComprobante().getTotales().get(0).getDTotalImpuestosRetenidos()); //RAMON
+            BigDecimal totald = aNom2001Comprobante.getTotales().get(0).getTotalDeduccion().isEmpty() ? new BigDecimal("0") : new BigDecimal(aNom2001Comprobante.getTotales().get(0).getTotalDeduccion()); //RAMON
+            BigDecimal isr = new BigDecimal(aNom2001Comprobante.getTotales().get(0).getDTotalImpuestosRetenidos()); //RAMON
             totald = totald.subtract(isr.add(totalDeduccionesAdicionales));
-            BigDecimal total = new BigDecimal(n9000.getComprobante().getTotales().get(0).getTotal()); //RAMON
+            BigDecimal total = new BigDecimal(aNom2001Comprobante.getTotales().get(0).getTotal()); //RAMON
             BigDecimal totalPA = totalPercepcionesAdicionales;
             BigDecimal totalDA = totalDeduccionesAdicionales;
             BigDecimal netoPagado = total.subtract(totalPA.subtract(totalDA));
@@ -575,7 +489,7 @@ public class NominaExtPDF12 extends JPDF {
             } else {
                 this.multiCell(NumberToLetterConverter.convertNumberToLetter(Format.number(netoPagado.toString(), 2, ".", ""), "MXN"), w[3] + w[4] + w[5], "R", "");
             }
-            String metodosDePago = n9000.getComprobante().getTotales().get(0).getMetodoDePago().isEmpty() ? "NO IDENTIFICADO" : n9000.getComprobante().getTotales().get(0).getMetodoDePago(); //RAMON
+            String metodosDePago = aNom2001Comprobante.getTotales().get(0).getMetodoDePago().isEmpty() ? "NO IDENTIFICADO" : aNom2001Comprobante.getTotales().get(0).getMetodoDePago(); //RAMON
             String[] splitMetodos = metodosDePago.split(",");
             StringBuilder metodoDePago = new StringBuilder();
             for (String metodo : splitMetodos) {
@@ -627,7 +541,7 @@ public class NominaExtPDF12 extends JPDF {
             this.setXY(w[0] + w[1] + w[2] + w[3] + w[4], this.bottom);
             this.cell("$ "+Format.number(totalp.toString(), 2), w[5], "R", "", 1);
             this.cell("$ "+Format.number(totald.toString(), 2), w[5], "R", "", 1);
-            this.cell("$ "+Format.number(n9000.getComprobante().getTotales().get(0).getDTotalImpuestosRetenidos()+"", 2), w[5], "R", "", 1); //RAMON
+            this.cell("$ "+Format.number(aNom2001Comprobante.getTotales().get(0).getDTotalImpuestosRetenidos()+"", 2), w[5], "R", "", 1); //RAMON
             
             this.cell("$ "+Format.number(netoPagado.toString(), 2), w[5], "R", "", 2);
         }
@@ -635,30 +549,30 @@ public class NominaExtPDF12 extends JPDF {
         this.setFont("", "B");
         this.cell("Folio Fiscal:", 25, "L", "", 0);
         this.setFont("", "");
-        this.cell( n9000.getTimbreFiscal().getUUID(), 50, "L", "", 1);
+        this.cell( aTimbreFiscal.getUUID(), 50, "L", "", 1);
 
         this.setX(0);
         this.setFont("", "B");
         this.cell("Fecha Timbrado:" , 25, "L", "", 0);
         this.setFont("", "");
-        this.cell(n9000.getTimbreFiscal().getFechaTimbrado(), 50, "L", "", 1);
+        this.cell(aTimbreFiscal.getFechaTimbrado(), 50, "L", "", 1);
 
         this.setX(0);
         this.setFont("", "B");
         this.cell("Fecha Pago:" , 25, "L", "", 0);
         this.setFont("", "");
-        this.cell(Format.date( n9000.getComprobante().getEmpleado().getFechaPago(), "dd-MM-yyyy"), 50, "L", "", 1);
+        this.cell(Format.date( aNom2001Comprobante.getEmpleado().getFechaPago(), "dd-MM-yyyy"), 50, "L", "", 1);
 
         this.setX(0);
         this.setFont("", "B");
         this.cell("No de Serie del Certificado del SAT:", 50, "L", "", 0);
         this.setFont("", "");
-        this.cell( n9000.getTimbreFiscal().getNoCertificadoSAT(), 50, "L", "", 1);
+        this.cell( aTimbreFiscal.getNoCertificadoSAT(), 50, "L", "", 1);
         this.setX(0);
         this.setFont("", "B");
         this.cell("No de Serie del CSD del emisor:", 50, "L", "", 0);
         this.setFont("", "");
-        this.cell(emisor.getNocertificado(), 50, "L", "", 1);
+        this.cell(emisor.getCsd().getSerial(), 50, "L", "", 1);
         max = Math.max(max, this.getY());
         this.setXY(115, max);
         this.setFont("", "B", 8);
@@ -669,10 +583,9 @@ public class NominaExtPDF12 extends JPDF {
         this.setFont("", "B", 6);
         this.setXY(0, this.getY() + 4);
         this.setTextColor(255, 0, 0);
-        if (n9000.getComprobante().getEmision().getLeyenda() != null 
-                && !n9000.getComprobante().getEmision().getLeyenda().isEmpty()) {
-            if (!n9000.getComprobante().getEmision().getLeyenda().equals("SIN ETIQUETA"))
-                this.multiCell(n9000.getComprobante().getEmision().getLeyenda(), 0, "J");
+        if (StringUtils.isNotEmpty(aNom2001Comprobante.getEmision().getLeyenda())) {
+            if (!aNom2001Comprobante.getEmision().getLeyenda().equals("SIN ETIQUETA"))
+                this.multiCell(aNom2001Comprobante.getEmision().getLeyenda(), 0, "J");
         } else {
             this.multiCell("Recibí de " + emisor.getNombre() + " el CFDI correspondiente y su representación impresa y estoy conforme con los conceptos y cantidades pagadas por la empresa, así como con las deducciones efectuadas, otorgándole a ésta el más amplio finiquito liberatorio de obligaciones que en derecho proceda y no reservándome ninguna acción o derecho a ejercitar en su contra." , 0, "J");
         }
@@ -683,19 +596,19 @@ public class NominaExtPDF12 extends JPDF {
         this.setFont("", "B", 6.5f);
         this.cell("Sello Digital del Emisor:", 50, "L", "", 1);
         this.setFont("", "",5.5f);
-        this.multiCell(n9000.getTimbreFiscal().getSelloCFD(), 0, "L");
+        this.multiCell(aTimbreFiscal.getSelloCFD(), 0, "L");
         this.ln(2);
         this.setX(32);
         this.setFont("", "B",6.5f);
         this.cell("Sello Digital del SAT:", 50, "L", "", 1);
         this.setFont("", "",5.5f);
-        this.multiCell(n9000.getTimbreFiscal().getSelloSAT(), 0, "L");
+        this.multiCell(aTimbreFiscal.getSelloSAT(), 0, "L");
         this.ln(2);
         this.setX(32);
         this.setFont("", "B",6.5f);
         this.cell("Cadena original del complemento de certificación digital del SAT:", 100, "L", "", 1);
         this.setFont("", "",5.5f);
-        this.multiCell(n9000.getTimbreFiscal().getCadenaOriginal(), 0, "L");
+        this.multiCell(aTimbreFiscal.getCadenaOriginal(), 0, "L");
         this.ln(2);
 
         float y1=this.getY();
@@ -710,7 +623,7 @@ public class NominaExtPDF12 extends JPDF {
         if (emisor.getRFC().equals("EDI101020E99")) {
             this.cell("Este documento es una representación impresa de un CFDI.", 0, "C", "", 1);
         } else {
-            this.cell("Este documento es una representación impresa de un CFDI " + n9000.getComprobante().getEmision().getVersion(), 0, "C", "", 1);
+            this.cell("Este documento es una representación impresa de un CFDI " + aNom2001Comprobante.getEmision().getVersion(), 0, "C", "", 1);
         }
     }
     
@@ -722,47 +635,46 @@ public class NominaExtPDF12 extends JPDF {
     private void partidas() throws DocumentException {
         int tpercepcion = 0, tdeduccion = 0;
         // Separación de percepciones
-        if (n9000.getComprobante().getConceptos().get(0).getPercepciones().getPercepcion() != null ) { //RAMON
-            tpercepcion = n9000.getComprobante().getConceptos().get(0).getPercepciones().getPercepcion().size(); //RAMON
+        if (aNom2001Comprobante.getConceptos().get(0).getPercepciones().getPercepcion() != null ) { //RAMON
+            tpercepcion = aNom2001Comprobante.getConceptos().get(0).getPercepciones().getPercepcion().size(); //RAMON
             for (int i = 0; i < tpercepcion; i++) {
-                Percepcion percepcion = (Percepcion) n9000.getComprobante().getConceptos().get(0).getPercepciones().getPercepcion().get(i); //RAMON
+                Percepcion percepcion = (Percepcion) aNom2001Comprobante.getConceptos().get(0).getPercepciones().getPercepcion().get(i); //RAMON
                 if (percepcion.getPClave().startsWith("*")) {
                     this.arrPercepciones2.add(percepcion);
                 } else 
                     arrPercepciones1.add(percepcion);
             }
         }
-        if (n9000.getComprobante().getConceptos().get(0).getOtrosPagos().getOtroPago() != null ) { //RAMON
-            tpercepcion = n9000.getComprobante().getConceptos().get(0).getOtrosPagos().getOtroPago().size(); //RAMON
-            for (int i = 0; i < tpercepcion; i++) {
-                OtroPago otroPago = (OtroPago) n9000.getComprobante().getConceptos().get(0).getOtrosPagos().getOtroPago().get(i); //RAMON
-                if (new BigDecimal(otroPago.getImporte()).compareTo(BigDecimal.ZERO) != 0)
-                {
-                    if (otroPago.getClave().startsWith("*")) {
-                        arrPercepciones2.add(otroPago);
-                    } else {
-                        arrPercepciones1.add(otroPago);
-                        arrOtroPagosInformativos.add(otroPago);
-                    }
+        
+        List<OtroPago> listaOtrosPagos = aNom2001Comprobante.getConceptos().get(0).getListaOtrosPagos();
+        int cantidadOtrosPagos = listaOtrosPagos.size();
+        for (int i = 0; i < cantidadOtrosPagos; i++) {
+            OtroPago otroPago = listaOtrosPagos.get(i);
+            if (new BigDecimal(otroPago.getImporte()).compareTo(BigDecimal.ZERO) != 0)
+            {
+                if (otroPago.getClave().startsWith("*")) {
+                    arrPercepciones2.add(otroPago);
+                } else {
+                    arrPercepciones1.add(otroPago);
+                    arrOtroPagosInformativos.add(otroPago);
                 }
             }
-            
-            
         }
+            
         tpercepcion = arrPercepciones1.size();
         // Separación de deducciones
-        if (n9000.getComprobante().getConceptos().get(0).getDeducciones().getDeduccion() != null) { //RAMON
-            ArrayList<Deduccion> deducciones = n9000.getComprobante().getConceptos().get(0).getDeducciones().getDeduccion(); //RAMON
-            tdeduccion = deducciones.size();
-            for (int i = 0; i < tdeduccion; i++) {
-                Deduccion deduccion = deducciones.get(i);
-                if (deduccion.getDClave().startsWith("*")) {
-                    arrDeducciones2.add(deduccion);
-                } else {
-                    arrDeducciones1.add(deduccion);
-                }
+        
+        List<Deduccion> deducciones = aNom2001Comprobante.getConceptos().get(0).getListaDeducciones(); //RAMON
+        tdeduccion = deducciones.size();
+        for (int i = 0; i < tdeduccion; i++) {
+            Deduccion deduccion = deducciones.get(i);
+            if (deduccion.getDClave().startsWith("*")) {
+                arrDeducciones2.add(deduccion);
+            } else {
+                arrDeducciones1.add(deduccion);
             }
         }
+        
         tdeduccion = arrDeducciones1.size();
         
         int maxConceptos = Math.max(tpercepcion, tdeduccion);
@@ -813,7 +725,7 @@ public class NominaExtPDF12 extends JPDF {
             this.cell("$ "+Format.number(tot.toString(),2), w[5], "R");
             
             this.setXY(w[0] + w[1] + w[2], posicion);
-            this.multiCell(deduccion.getDTipoPercepcion() +" " + deduccion.getDClave()+ " " + deduccion.getDConcepto() , w[3], "L");
+            this.multiCell(deduccion.getDTipoDeduccion()+" " + deduccion.getDClave()+ " " + deduccion.getDConcepto() , w[3], "L");
             this.setXY(0, Math.max(maxPosicion, this.getY()));
             /*if (salto) {
                 this.ln();
@@ -855,7 +767,7 @@ public class NominaExtPDF12 extends JPDF {
                 this.cell("$ "+Format.number(tot.toString(),2), w[5], "R");
                 // this.ln();
                 this.setX(w[0] + w[1] + w[2]);
-                this.multiCell(concepto.getDTipoPercepcion() +" " + concepto.getDClave()+ " " + concepto.getDConcepto() , w[3], "L");
+                this.multiCell(concepto.getDTipoDeduccion()+" " + concepto.getDClave()+ " " + concepto.getDConcepto() , w[3], "L");
             }
         }
         this.ln();

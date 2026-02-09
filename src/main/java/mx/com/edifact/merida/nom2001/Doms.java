@@ -5,7 +5,6 @@ import Beans.CfdiRelacionados;
 import Beans.Comprobante;
 import Beans.Conceptos;
 import Beans.Deduccion;
-import Beans.Deducciones;
 import Beans.Emision;
 import Beans.Empleado;
 import Beans.ExpedidoEn;
@@ -14,11 +13,9 @@ import Beans.HorasExtras;
 import Beans.Incapacidad;
 import Beans.Incapacidades;
 import Beans.Informativo;
-import Beans.Informativos;
 import Beans.Jubilacion;
 import Beans.N9000;
 import Beans.OtroPago;
-import Beans.OtrosPagos;
 import Beans.Percepcion;
 import Beans.Percepciones;
 import Beans.Separacion;
@@ -29,6 +26,10 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import mx.com.edifact.merida.addenda.QuieroCasa;
+import mx.com.edifact.nom2001.dto.request.AccionesOTitulos;
+import mx.com.edifact.nom2001.dto.request.CompensacionSaldosAFavor;
+import mx.com.edifact.nom2001.dto.request.HorasExtra;
+import mx.com.edifact.nom2001.dto.request.Titulos;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.log4j.Logger;
 import org.jdom2.Document;
@@ -123,8 +124,7 @@ public class Doms {
         Addenda objAddenda = addenda(addenda);
         comp.setAddenda(objAddenda);
         // Elemento CfdiRelacionados
-        CfdiRelacionados cfdiRelacionados = cfdiRelacionados(elementCfdiRelacionados);
-        comp.setCfdiRelacionados(cfdiRelacionados);
+        cfdiRelacionados(elementCfdiRelacionados).forEach(comp.getListaCfdiRelacionados()::add);
         
         comp.setEmision(emision);
         comp.setExpedidoEn(expedidoEn);
@@ -184,9 +184,11 @@ public class Doms {
         }
         Element titulos = Emision.getChild("Titulos");
         if (titulos != null) {
-            emision.setPercepcionesAdicionales(!ov(titulos, "PercepcionesAdicionlaes").equals("No"));
-            emision.setOtrosPagos(!ov(titulos, "OtrosPagos").equals("No"));
-            emision.setDeduccionesInformativas(!ov(titulos, "DeduccionesInformativas").equals("No"));
+            Titulos aTitulos = new Titulos();
+            emision.setTitulos(aTitulos);
+            aTitulos.setPercepcionesAdicionales(!ov(titulos, "PercepcionesAdicionlaes").equals("No"));
+            aTitulos.setOtrosPagos(!ov(titulos, "OtrosPagos").equals("No"));
+            aTitulos.setDeduccionesInformativas(!ov(titulos, "DeduccionesInformativas").equals("No"));
         }
         emision.setDesglosarSubcontratacion(ov(Emision, "DesglosarSubcontratacion").equals("Si"));
         emision.setLeyendasFiscales(ov(Emision, "LeyendasFiscales").equals("Si"));
@@ -368,10 +370,11 @@ public class Doms {
         for (int i = 0; i < Conceptos.size(); i++) {
             Conceptos conceptos = new Conceptos();
             conceptos.setPercepciones(percepciones(Conceptos.get(i)));
-            conceptos.setDeducciones(deducciones(Conceptos.get(i)));
-            conceptos.setOtrosPagos(otrosPagos(Conceptos.get(i)));
-            conceptos.setIncapacidades(incapacidades12(Conceptos.get(i)));
-            conceptos.setInformativos(informativos(Conceptos.get(i)));
+            deducciones(Conceptos.get(i)).forEach(conceptos.getListaDeducciones()::add);
+            incapacidades12(Conceptos.get(i)).forEach(conceptos.getListaIncapacidades()::add);
+            otrosPagos(Conceptos.get(i)).forEach(conceptos.getListaOtrosPagos()::add);
+            informativos(Conceptos.get(i)).forEach(conceptos.getListaInformativos()::add);
+            
             this.conceptos.add(conceptos);
         }
     }
@@ -415,18 +418,24 @@ public class Doms {
                     //variables agregadas para 1.2
                     Element AccionesOTitulo = campo.getChild("AccionesOTitulos");
                     if(AccionesOTitulo != null){
-                        percepcion.setValorMercado(ov(AccionesOTitulo, "ValorMercado"));
-                        percepcion.setPrecioAlOtorgarse(ov(AccionesOTitulo, "PrecioAlOtorgarse"));
+                        AccionesOTitulos aAccionesOTitulos = new AccionesOTitulos();
+                        percepcion.setAccionesOTitulos(aAccionesOTitulos);
+                        
+                        aAccionesOTitulos.setValorMercado(ov(AccionesOTitulo, "ValorMercado"));
+                        aAccionesOTitulos.setPrecioAlOtorgarse(ov(AccionesOTitulo, "PrecioAlOtorgarse"));
                     }
                     Element HorasExtrasN = campo.getChild("HorasExtras");
                     if(HorasExtrasN != null){
                         Element HorasExtraN = HorasExtrasN.getChild("HorasExtra");
-                        if(HorasExtraN != null){
-                            percepcion.setHorden(ov(HorasExtraN, "Horden"));
-                            percepcion.setHDias(ov(HorasExtraN, "Dias"));
-                            percepcion.setHTipoHoras(ov(HorasExtraN, "TipoHoras"));
-                            percepcion.setHHorasExtra(ov(HorasExtraN, "HorasExtra"));
-                            percepcion.setHImportePagado(ov(HorasExtraN, "ImportePagado"));
+                        if(HorasExtraN != null) {
+                            HorasExtra aHorasExtra = new HorasExtra();
+                            percepcion.getListaHorasExtras().add(aHorasExtra);
+                            
+                            aHorasExtra.setOrden(ov(HorasExtraN, "Horden"));
+                            aHorasExtra.setDias(ov(HorasExtraN, "Dias"));
+                            aHorasExtra.setTipoHoras(ov(HorasExtraN, "TipoHoras"));
+                            aHorasExtra.setHorasExtra(ov(HorasExtraN, "HorasExtra"));
+                            aHorasExtra.setImportePagado(ov(HorasExtraN, "ImportePagado"));
                         }
                     }
                     Apercepciones.add(percepcion);
@@ -446,8 +455,8 @@ public class Doms {
         return pPercepciones;
     }
     
-    private Deducciones deducciones(Element Deducciones){
-        ArrayList ADeducciones = new ArrayList();
+    private List<Deduccion> deducciones(Element Deducciones){
+        List<Deduccion> listaDeducciones = new ArrayList<>();
         List deducciones = Deducciones.getChildren("Deducciones");
         for ( int i = 0; i < deducciones.size(); i++ )
         {     
@@ -458,7 +467,7 @@ public class Doms {
                 Element campo = (Element)lista_campos.get( j );
                 Deduccion deduccion = new Deduccion();
                 deduccion.setDorden(ov(campo,"Dorden"));
-                deduccion.setDTipoPercepcion(ov(campo,"DTipoDeduccion"));
+                deduccion.setDTipoDeduccion(ov(campo,"DTipoDeduccion"));
                 deduccion.setDClave(ov(campo,"DClave"));
                 deduccion.setDConcepto(ov(campo,"DConcepto"));
                 deduccion.setDImporteGravado(ov(campo,"DImporteGravado"));
@@ -466,16 +475,15 @@ public class Doms {
                 deduccion.setDUnidad(ov(campo,"DUnidad"));
                 deduccion.setDImporte(ov(campo, "DImporte"));
                 
-                ADeducciones.add(deduccion);
+                listaDeducciones.add(deduccion);
             }
          }
-        Deducciones dDeducciones = new Deducciones();
-        dDeducciones.setDeduccion(ADeducciones);
-        return dDeducciones;
+        
+        return listaDeducciones;
     }
     
-    private OtrosPagos otrosPagos(Element OtrosPagos){
-        ArrayList dotroPago = new ArrayList();
+    private List<OtroPago> otrosPagos(Element OtrosPagos){
+        List<OtroPago> aListaOtrosPagos = new ArrayList<>();
         List otroPago = OtrosPagos.getChildren("OtrosPagos");
         for ( int i = 0; i < otroPago.size(); i++ ) { 
             Element tabla = (Element) otroPago.get(i);
@@ -490,25 +498,27 @@ public class Doms {
                 otro.setImporte(ov(campo,"Importe"));
                 Element SubsidioAlEmpleo = campo.getChild("SubsidioAlEmpleo");
                 if(SubsidioAlEmpleo != null){
-                   otro.setSubsidioCausado(ov(SubsidioAlEmpleo,"SubsidioCausado")); 
+                    String sSubsidioCausado = ov(SubsidioAlEmpleo,"SubsidioCausado"); 
+                    if (!sSubsidioCausado.isEmpty()) otro.getSubsidioCausado().add(sSubsidioCausado);
                 }
                 Element Compensacion = campo.getChild("CompensacionSaldosAFavor");
-                if(Compensacion != null){
-                    otro.setSaldoAFavor(ov(Compensacion,"SaldoAFavor"));
-                    otro.setAno(ov(Compensacion,"Año"));
-                    otro.setRemanenteSalFav(ov(Compensacion, "RemanenteSalFav"));
+                if(Compensacion != null) {
+                    CompensacionSaldosAFavor aCompensacionSaldoAFavor = new CompensacionSaldosAFavor();
+                    otro.setCompensancionSaldoAFavor(aCompensacionSaldoAFavor);
+                    
+                    aCompensacionSaldoAFavor.setSaldoAFavor(ov(Compensacion,"SaldoAFavor"));
+                    aCompensacionSaldoAFavor.setAnio(ov(Compensacion,"Año"));
+                    aCompensacionSaldoAFavor.setRemanenteSalFav(ov(Compensacion, "RemanenteSalFav"));
                 }
-                dotroPago.add(otro);
+                aListaOtrosPagos.add(otro);
             }
             
         }
-        OtrosPagos dOtrosPagos = new OtrosPagos();
-        dOtrosPagos.setOtroPago(dotroPago);
-        return dOtrosPagos;
+        return aListaOtrosPagos;
     }
     
-    private Informativos informativos(Element informativosElement) {
-        Informativos informativos = new Informativos();
+    private List<Informativo> informativos(Element informativosElement) {
+        List<Informativo> listaInformativos = new ArrayList<>();
         List informativosList = informativosElement.getChildren("Informativos");
         for ( int i = 0; i < informativosList.size(); i++ ) { 
             Element tabla = (Element) informativosList.get(i);
@@ -518,10 +528,10 @@ public class Doms {
                 Informativo informativo = new Informativo();
                 informativo.setConcepto(ov(campo, "Concepto"));
                 informativo.setImporte(ov(campo, "Importe"));
-                informativos.getInformativos().add(informativo);
+                listaInformativos.add(informativo);
             }
         }
-        return informativos;
+        return listaInformativos;
     }
     
     private Incapacidades incapacidades(Element Incapacidades){
@@ -538,7 +548,7 @@ public class Doms {
                 cIncapacidad.setIorden(ov(campo,"Iorden"));
                 cIncapacidad.setITipoIncapacidad(ov(campo,"ITipoIncapacidad"));
                 cIncapacidad.setIDescuento(ov(campo,"IDescuento"));
-                cIncapacidad.setIDias(ov(campo,"IDias"));
+                cIncapacidad.setIDiasIncapacidad(ov(campo,"IDias"));
                 			
                 AIncapacidades.add(cIncapacidad);
             }
@@ -548,8 +558,8 @@ public class Doms {
         return dAIncapacidades;
     }
     
-    private Incapacidades incapacidades12(Element Incapacidades){
-        ArrayList AIncapacidades = new ArrayList();
+    private List<Incapacidad> incapacidades12(Element Incapacidades){
+        List<Incapacidad> aListaIncapacidades = new ArrayList();
         List Incapacidad = Incapacidades.getChildren("Incapacidades");
         for (int i = 0; i < Incapacidad.size(); i++) {
 
@@ -566,7 +576,7 @@ public class Doms {
                     cIncapacidad.setTipoIncapacidad(tipoIncapacidad);
                     cIncapacidad.setIDescuento(descuento);
 
-                    AIncapacidades.add(cIncapacidad);
+                    aListaIncapacidades.add(cIncapacidad);
                 } else {
                     diadIncapacidad = ov(campo, "DiasIncapacidad");
                     tipoIncapacidad = ov(campo, "TipoIncapacidad");
@@ -577,14 +587,12 @@ public class Doms {
                         cIncapacidad.setTipoIncapacidad(tipoIncapacidad);
                         cIncapacidad.setIDescuento(descuento);
 
-                        AIncapacidades.add(cIncapacidad);
+                        aListaIncapacidades.add(cIncapacidad);
                     }
                 }
             }
         }
-        Incapacidades dAIncapacidades = new Incapacidades();
-        dAIncapacidades.setIncapacidades(AIncapacidades);
-        return dAIncapacidades;
+        return aListaIncapacidades;
     }
     
     private HorasExtras horasExtras(Element HorasExtras){
@@ -628,18 +636,18 @@ public class Doms {
         return objAddenda;
     }
     
-    private CfdiRelacionados cfdiRelacionados(Element CfdiRelacionados) {
-        CfdiRelacionados cfdiRelacionados = new CfdiRelacionados();
+    private List<String> cfdiRelacionados(Element CfdiRelacionados) {
+        List<String> listaCfdiRelacionados = new ArrayList<>();
         if (CfdiRelacionados != null) {
             List<Element> uuids = CfdiRelacionados.getChildren("UUID");
             for (Element uuid : uuids) {
                 String value = uuid.getValue();
                 if (value != null && !value.isEmpty()) {
-                    cfdiRelacionados.getUuid().add(value);
+                    listaCfdiRelacionados.add(value);
                 }
             }
         }
-        return cfdiRelacionados;
+        return listaCfdiRelacionados;
     }
     
     private String ov(Element elemento, String nodo) {

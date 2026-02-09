@@ -1,36 +1,83 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package Beans;
+
+import jakarta.xml.bind.annotation.XmlAccessType;
+import jakarta.xml.bind.annotation.XmlAccessorType;
+import jakarta.xml.bind.annotation.XmlElement;
+import jakarta.xml.bind.annotation.XmlType;
 
 /**
  *
  * @author Uxmal
  */
+@XmlAccessorType(XmlAccessType.FIELD)
+@XmlType(name = "Totales")
 public class Totales {
+    
+    @XmlElement(name = "Lotedenomina")
     private String Lotedenomina;
+    
+    @XmlElement(name = "Subtotal")
     private String Subtotal;
+    
+    @XmlElement(name = "Descuento")
     private String Descuento;
+    
+    @XmlElement(name = "MotivoDescuento")
     private String MotivoDescuento;
+    
+    @XmlElement(name = "Total")
     private String Total;
+    
+    @XmlElement(name = "PTotalGravado")
     private String PTotalGravado;
+    
+    @XmlElement(name = "PTotalExento")
     private String PTotalExento;
+    
+    @XmlElement(name = "DTotalGravado")
     private String DTotalGravado;
+    
+    @XmlElement(name = "DTotalExento")
     private String DTotalExento;
+    
+    @XmlElement(name = "DiasIncapacidad")
     private String DiasIncapacidad;
+    
+    @XmlElement(name = "DiasHorasExtra")
     private String DiasHorasExtra;
+    
+    @XmlElement(name = "Isr")
     private String Isr;
+    
+    @XmlElement(name = "MetodoDePago")
     private String metodoDePago;
+    
     // variables para nomina 1.2
+    @XmlElement(name = "TipoNomina")
     private String TipoNomina;
+    
+    @XmlElement(name = "TotalPercepcion")
     private String TotalPercepcion;
+    
+    @XmlElement(name = "TotalDeduccion")
     private String TotalDeduccion;
+    
+    @XmlElement(name = "TotalOtrasDeducciones")
     private String TotalOtrasDeducciones;
+    
+    @XmlElement(name = "TotalOtrosPagos")
     private String TotalOtrosPagos;
+    
+    @XmlElement(name = "PTotalSeparacionIndemnizacion")
     private String PTotalSepInd;
+    
+    @XmlElement(name = "PTotalJubilacionPensionRetiro")
     private String PTotalJubPenRet;
+    
+    @XmlElement(name = "PTotalSueldos")
     private String PTotalSueldos;
+    
+    @XmlElement(name = "DTotalImpuestosRetenidos")
     private String DTotalImpuestosRetenidos;
 
     public void setDTotalImpuestosRetenidos(String DTotalImpuestosRetenidos) {

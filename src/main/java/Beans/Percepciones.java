@@ -1,18 +1,27 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package Beans;
 
+import jakarta.xml.bind.annotation.XmlAccessType;
+import jakarta.xml.bind.annotation.XmlAccessorType;
+import jakarta.xml.bind.annotation.XmlElement;
+import jakarta.xml.bind.annotation.XmlType;
 import java.util.ArrayList;
+import java.util.List;
 
 /**
  *
  * @author Uxmal
  */
+@XmlAccessorType(XmlAccessType.FIELD)
+@XmlType(name = "Percepciones")
 public class Percepciones {
-    private ArrayList Percepcion;
+    
+    @XmlElement(name = "Percepcion")
+    private List<Percepcion> Percepcion;
+    
+    @XmlElement(name = "JubilacionPensionRetiro")
     private Jubilacion Jubilacion;
+    
+    @XmlElement(name = "SeparacionIndemnizacion")
     private Separacion Separacion;
 
     public Jubilacion getJubilacion() {
@@ -31,11 +40,11 @@ public class Percepciones {
         this.Separacion = Separacion;
     }
 
-    public ArrayList getPercepcion() {
+    public List<Percepcion> getPercepcion() {
         return Percepcion;
     }
 
-    public void setPercepcion(ArrayList Percepcion) {
+    public void setPercepcion(List<Percepcion> Percepcion) {
         this.Percepcion = Percepcion;
     }
 }

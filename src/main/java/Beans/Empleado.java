@@ -1,59 +1,147 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package Beans;
 
+import jakarta.xml.bind.annotation.XmlAccessType;
+import jakarta.xml.bind.annotation.XmlAccessorType;
+import jakarta.xml.bind.annotation.XmlElement;
+import jakarta.xml.bind.annotation.XmlElementWrapper;
+import jakarta.xml.bind.annotation.XmlType;
+import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 import java.util.List;
+import mx.com.edifact.nom2001.parser.BooleanSNAdapter;
 
 /**
  *
  * @author Uxmal
  */
+@XmlAccessorType(XmlAccessType.FIELD)
+@XmlType(name = "Empleado")
 public class Empleado {
+    
+    @XmlElement(name = "NumEmpleado")
     private String NumEmpleado;
+    
+    @XmlElement(name = "RfcEmpleado")
     private String RfcEmpleado;
+    
+    @XmlElement(name = "NombreEmpleado")
     private String NombreEmpleado;
+    
+    @XmlElement(name = "Calle")
     private String Calle;
+    
+    @XmlElement(name = "NumeroExterior")
     private String NumeroExterior;
+    
+    @XmlElement(name = "NumeroInterior")
     private String NumeroInterior;
+    
+    @XmlElement(name = "Localidad")
     private String Localidad;
+    
+    @XmlElement(name = "Colonia")
     private String Colonia;
+    
+    @XmlElement(name = "Municipio")
     private String Municipio;
+    
+    @XmlElement(name = "Estado")
     private String Estado;
+    
+    @XmlElement(name = "Pais")
     private String Pais;
+    
+    @XmlElement(name = "CodigoPostal")
     private String CodigoPostal;
+    
+    @XmlElement(name = "Email")
     private String Email;
+    
+    @XmlElement(name = "CURP")
     private String CURP;
+    
+    @XmlElement(name = "TipoRegimen")
     private String TipoRegimen;
+    
+    @XmlElement(name = "NumSeguridadSocial")
     private String NumSeguridadSocial;
+    
+    @XmlElement(name = "FechaPago")
     private String FechaPago;
+    
+    @XmlElement(name = "FechaInicialPago")
     private String FechaInicialPago;
+    
+    @XmlElement(name = "FechaFinalPago")
     private String FechaFinalPago;
+    
+    @XmlElement(name = "NumDiasPagados")
     private String NumDiasPagados;
+    
+    @XmlElement(name = "Departamento")
     private String Departamento;
+    
+    @XmlElement(name = "CLABE")
     private String CLABE;
+    
+    @XmlElement(name = "Banco")
     private String Banco;
+    
+    @XmlElement(name = "FechaInicioRelLaboral")
     private String FechaInicioRelLaboral;
+    
+    @XmlElement(name = "Antiguedad")
     private String Antiguedad;
+    
+    @XmlElement(name = "Puesto")
     private String Puesto;
+    
+    @XmlElement(name = "TipoContrato")
     private String TipoContrato;
+    
+    @XmlElement(name = "TipoJornada")
     private String TipoJornada;
+    
+    @XmlElement(name = "PeriodicidadPago")
     private String PeriodicidadPago;
+    
+    @XmlElement(name = "SalarioBaseCotApor")
     private String SalarioBaseCotApor;
+    
+    @XmlElement(name = "RiesgoPuesto")
     private String RiesgoPuesto;
+    
+    @XmlElement(name = "SalarioDiarioIntegrado")
     private String SalarioDiarioIntegrado;
+    
+    @XmlElement(name = "SalarioDiario")
     private String SalarioDiario;
+    
+    @XmlElement(name = "TipoSalario")
     private String TipoSalario;
+    
     //atributos uso exclusivo nom
+    @XmlElement(name = "FechaOpcional")
     private String fechaOpcional;
+    
     //variables para la version 1.2
+    @XmlElement(name = "Sindicalizado")
     private String Sindicalizado;
+    
+    @XmlElement(name = "ClaveEntFed")
     private String ClaveEntFed;
+    
+    @XmlElementWrapper(name = "SubContrataciones")
+    @XmlElement(name = "SubContratacion")
     private List<Subcontratacion> subcontratacion;
+    
     // atributos para la impresión opcional en el pdf
-    private boolean fechaInicioRelLaboralPDF;
-    private boolean antiguedadPDF;
+    @XmlElement(name = "FechaInicioRelLaboralPDF")
+    @XmlJavaTypeAdapter(BooleanSNAdapter.class)
+    private Boolean fechaInicioRelLaboralPDF = true;
+    
+    @XmlElement(name = "AntiguedadPDF")
+    @XmlJavaTypeAdapter(BooleanSNAdapter.class)
+    private Boolean antiguedadPDF = true;
 
     public void setSindicalizado(String Sindicalizado) {
         this.Sindicalizado = Sindicalizado;
@@ -359,19 +447,19 @@ public class Empleado {
         this.fechaOpcional = fechaOpcional;
     }
 
-    public boolean isFechaInicioRelLaboralPDF() {
+    public Boolean isFechaInicioRelLaboralPDF() {
         return fechaInicioRelLaboralPDF;
     }
 
-    public void setFechaInicioRelLaboralPDF(boolean fechaInicioRelLaboralPDF) {
+    public void setFechaInicioRelLaboralPDF(Boolean fechaInicioRelLaboralPDF) {
         this.fechaInicioRelLaboralPDF = fechaInicioRelLaboralPDF;
     }
 
-    public boolean isAntiguedadPDF() {
+    public Boolean isAntiguedadPDF() {
         return antiguedadPDF;
     }
 
-    public void setAntiguedadPDF(boolean antiguedadPDF) {
+    public void setAntiguedadPDF(Boolean antiguedadPDF) {
         this.antiguedadPDF = antiguedadPDF;
     }
 }

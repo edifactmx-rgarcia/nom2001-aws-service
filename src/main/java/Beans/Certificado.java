@@ -11,11 +11,12 @@ package Beans;
  */
 public class Certificado {
     private double id;
-    private byte[] cer;
-    private byte[] key;
-    private String password;
     private String serial;
-    private String certificado;
+    private String certificate;
+    private String privateKey;
+    private String password;
+    private String ivPrivateKey;
+    private String ivPassword;
 
     public double getId() {
         return id;
@@ -23,30 +24,6 @@ public class Certificado {
 
     public void setId(double id) {
         this.id = id;
-    }
-
-    public byte[] getCer() {
-        return cer;
-    }
-
-    public void setCer(byte[] cer) {
-        this.cer = cer;
-    }
-
-    public byte[] getKey() {
-        return key;
-    }
-
-    public void setKey(byte[] key) {
-        this.key = key;
-    }
-
-    public String getPassword() {
-        return password;
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
     }
 
     public String getSerial() {
@@ -57,11 +34,43 @@ public class Certificado {
         this.serial = serial;
     }
 
-    public String getCertificado() {
-        return certificado;
+    public String getCertificate() {
+        return certificate;
     }
 
-    public void setCertificado(String certificado) {
-        this.certificado = certificado;
+    public void setCertificate(String certificate) {
+        this.certificate = certificate;
+    }
+
+    public String getPrivateKey() {
+        return privateKey;
+    }
+
+    public void setPrivateKey(String privateKey) {
+        this.privateKey = privateKey;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public String getIvPrivateKey() {
+        return ivPrivateKey;
+    }
+
+    public void setIvPrivateKey(String ivPrivateKey) {
+        this.ivPrivateKey = ivPrivateKey;
+    }
+
+    public String getIvPassword() {
+        return ivPassword;
+    }
+
+    public void setIvPassword(String ivPassword) {
+        this.ivPassword = ivPassword;
     }
 }

@@ -1,24 +1,40 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
-
 package Beans;
+
+import jakarta.xml.bind.annotation.XmlAccessType;
+import jakarta.xml.bind.annotation.XmlAccessorType;
+import jakarta.xml.bind.annotation.XmlElement;
+import jakarta.xml.bind.annotation.XmlElementWrapper;
+import jakarta.xml.bind.annotation.XmlType;
+import java.util.ArrayList;
+import java.util.List;
+import mx.com.edifact.nom2001.dto.request.CompensacionSaldosAFavor;
 
 /**
  *
  * @author LuisSulu
  */
+@XmlAccessorType(XmlAccessType.FIELD)
+@XmlType(name = "OtroPago")
 public class OtroPago {
+
+    @XmlElement(name = "TipoOtroPago")
     private String TipoOtroPago;
+    
+    @XmlElement(name = "Clave")
     private String Clave;
+    
+    @XmlElement(name = "Concepto")
     private String Concepto;
+    
+    @XmlElement(name = "Importe")
     private String Importe;
-    private String SubsidioCausado;
-    private String SaldoAFavor;
-    private String Ano;
-    private String RemanenteSalFav;
+    
+    @XmlElementWrapper(name = "SubsidioAlEmpleo")
+    @XmlElement(name = "SubsidioCausado")
+    private final List<String> SubsidioCausado = new ArrayList<>();
+    
+    @XmlElement(name = "CompensacionSaldosAFavor")
+    private CompensacionSaldosAFavor compensancionSaldoAFavor;
 
     public void setTipoOtroPago(String TipoOtroPago) {
         this.TipoOtroPago = TipoOtroPago;
@@ -34,22 +50,6 @@ public class OtroPago {
 
     public void setImporte(String Importe) {
         this.Importe = Importe;
-    }
-
-    public void setSubsidioCausado(String SubsidioCausado) {
-        this.SubsidioCausado = SubsidioCausado;
-    }
-
-    public void setSaldoAFavor(String SaldoAFavor) {
-        this.SaldoAFavor = SaldoAFavor;
-    }
-
-    public void setAno(String Ano) {
-        this.Ano = Ano;
-    }
-
-    public void setRemanenteSalFav(String RemanenteSalFav) {
-        this.RemanenteSalFav = RemanenteSalFav;
     }
 
     public String getTipoOtroPago() {
@@ -68,20 +68,15 @@ public class OtroPago {
         return Importe;
     }
 
-    public String getSubsidioCausado() {
+    public List<String> getSubsidioCausado() {
         return SubsidioCausado;
     }
 
-    public String getSaldoAFavor() {
-        return SaldoAFavor;
+    public CompensacionSaldosAFavor getCompensancionSaldoAFavor() {
+        return compensancionSaldoAFavor;
     }
 
-    public String getAno() {
-        return Ano;
+    public void setCompensancionSaldoAFavor(CompensacionSaldosAFavor compensancionSaldoAFavor) {
+        this.compensancionSaldoAFavor = compensancionSaldoAFavor;
     }
-
-    public String getRemanenteSalFav() {
-        return RemanenteSalFav;
-    }
-    
 }

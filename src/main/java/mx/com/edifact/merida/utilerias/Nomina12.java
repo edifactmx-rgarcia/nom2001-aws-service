@@ -34,6 +34,9 @@ import javax.xml.datatype.DatatypeConstants;
 import javax.xml.datatype.DatatypeFactory;
 import javax.xml.datatype.XMLGregorianCalendar;
 import javax.xml.parsers.ParserConfigurationException;
+import mx.com.edifact.nom2001.dto.request.AccionesOTitulos;
+import mx.com.edifact.nom2001.dto.request.CompensacionSaldosAFavor;
+import mx.com.edifact.nom2001.dto.request.HorasExtra;
 import mx.com.edifact.xml.Serializer;
 import mx.gob.sat.nomina12.Nomina;
 import mx.gob.sat.nomina12.ObjectFactory;
@@ -178,7 +181,7 @@ public class Nomina12 {
                 }
             }
 
-            ArrayList arrPercepciones = n9000.getComprobante().getConceptos().get(R).getPercepciones().getPercepcion();
+            List<Percepcion> arrPercepciones = n9000.getComprobante().getConceptos().get(R).getPercepciones().getPercepcion();
             int totPercepciones = arrPercepciones.size();
             if (totPercepciones > 0) {
                 //Creamos el nodo Percepciones
@@ -198,29 +201,34 @@ public class Nomina12 {
                     percepcion.setConcepto(getValue(objPercepcion.getPConcepto()));
                     percepcion.setImporteGravado(getDecimal(objPercepcion.getPImporteGravado()));
                     percepcion.setImporteExento(getDecimal(objPercepcion.getPImporteExento()));
-                    if(objPercepcion.getValorMercado() != null && !objPercepcion.getValorMercado().isEmpty()){
+                    AccionesOTitulos aAccionesOTitulos = objPercepcion.getAccionesOTitulos();
+                    if(aAccionesOTitulos != null){
                         //Creamos el nodo Percepciones-percepcion->PercepcionesOTitulos
                         Nomina.Percepciones.Percepcion.AccionesOTitulos percepcionAccionesOTitulos = factory.createNominaPercepcionesPercepcionAccionesOTitulos();
-                        percepcionAccionesOTitulos.setValorMercado(getDecimal(objPercepcion.getValorMercado()));
-                        percepcionAccionesOTitulos.setPrecioAlOtorgarse(getDecimal(objPercepcion.getPrecioAlOtorgarse()));
+                        percepcionAccionesOTitulos.setValorMercado(getDecimal(aAccionesOTitulos.getValorMercado()));
+                        percepcionAccionesOTitulos.setPrecioAlOtorgarse(getDecimal(aAccionesOTitulos.getPrecioAlOtorgarse()));
                         percepcion.setAccionesOTitulos(percepcionAccionesOTitulos);
                     }
 
-                    if(objPercepcion.getHDias() != null && !objPercepcion.getHDias().isEmpty()){
-                         //Esta debe ser un Array
-                        //Creamos el nodo Percepciones-percepcion->HorasExtra
-                        Nomina.Percepciones.Percepcion.HorasExtra horasExtra = factory.createNominaPercepcionesPercepcionHorasExtra();
+                    List<HorasExtra> aListaHorasExtras = objPercepcion.getListaHorasExtras();
+                    aListaHorasExtras.forEach(aHorasExtra -> {
+                        if(aHorasExtra.getDias() != null && !aHorasExtra.getDias().isEmpty()){
+                             //Esta debe ser un Array
+                            //Creamos el nodo Percepciones-percepcion->HorasExtra
+                            Nomina.Percepciones.Percepcion.HorasExtra horasExtra = factory.createNominaPercepcionesPercepcionHorasExtra();
 
-                        horasExtra.setDias(Integer.parseInt(objPercepcion.getHDias()));
-                        horasExtra.setTipoHoras(getValue(objPercepcion.getHTipoHoras()));
-                        try {
-                            horasExtra.setHorasExtra(Integer.valueOf(objPercepcion.getHHorasExtra()));
-                        } catch (Exception ex) {
-                            throw new Exception("Se deben considerar el número de horas extras completas");
+                            horasExtra.setDias(Integer.parseInt(aHorasExtra.getDias()));
+                            horasExtra.setTipoHoras(getValue(aHorasExtra.getTipoHoras()));
+                            try {
+                                horasExtra.setHorasExtra(Integer.valueOf(aHorasExtra.getHorasExtra()));
+                            } catch (Exception ex) {
+                                throw new RuntimeException("Se deben considerar el número de horas extras completas");
+                            }
+                            horasExtra.setImportePagado(getDecimal(aHorasExtra.getImportePagado()));
+                            percepcion.getHorasExtra().add(horasExtra);
                         }
-                        horasExtra.setImportePagado(getDecimal(objPercepcion.getHImportePagado()));
-                        percepcion.getHorasExtra().add(horasExtra);
-                    }
+                    });
+                    
                     Percepciones.getPercepcion().add(percepcion);
                 }
                 if(n9000.getComprobante().getConceptos().get(R).getPercepciones().getJubilacion() != null && !n9000.getComprobante().getConceptos().get(R).getPercepciones().getJubilacion().getIngresoAcumulable().isEmpty()){
@@ -249,29 +257,28 @@ public class Nomina12 {
 
             }
 
-            ArrayList arrDeducciones = n9000.getComprobante().getConceptos().get(R).getDeducciones().getDeduccion();
-            int totDeducciones = arrDeducciones.size();
+            List<Deduccion> listaDeducciones = n9000.getComprobante().getConceptos().get(R).getListaDeducciones();
+            int totDeducciones = listaDeducciones.size();
             if (totDeducciones > 0) {
                 //Creamos el nodo Deduciones
                 Nomina.Deducciones deducciones = factory.createNominaDeducciones();
                 nomina.setDeducciones(deducciones);
                 deducciones.setTotalOtrasDeducciones(getDecimal(oTotales.get(R).getTotalOtrasDeducciones()));
                 deducciones.setTotalImpuestosRetenidos(getDecimalDiffCero(oTotales.get(R).getDTotalImpuestosRetenidos()));
-                for (int i = 0; i < totDeducciones; i++) {
-                    Deduccion objDeduccion = (Deduccion) arrDeducciones.get(i);
+                listaDeducciones.forEach(objDeduccion -> {
                     //Creamos el nodo deduccion
                     Nomina.Deducciones.Deduccion deduccion = factory.createNominaDeduccionesDeduccion();
-                    deduccion.setTipoDeduccion(getValue(getValue(objDeduccion.getDTipoPercepcion())));
+                    deduccion.setTipoDeduccion(getValue(getValue(objDeduccion.getDTipoDeduccion())));
                     deduccion.setClave(getValue(objDeduccion.getDClave().replace("*", "")));
                     deduccion.setConcepto(getValue(objDeduccion.getDConcepto()));
                     deduccion.setImporte(getDecimal(objDeduccion.getDImporte()));
                     deducciones.getDeduccion().add(deduccion);
-                }
+                });
             }
 
-            ArrayList arrOtrosPagos = n9000.getComprobante().getConceptos().get(R).getOtrosPagos().getOtroPago();
+            List<OtroPago> arrOtrosPagos = n9000.getComprobante().getConceptos().get(R).getListaOtrosPagos();
             int totOtrosPagos = arrOtrosPagos.size();
-            if(totOtrosPagos > 0){
+            if(totOtrosPagos > 0) {
                 //Creamos OtrosPagos
                 Nomina.OtrosPagos OtrosPagos = factory.createNominaOtrosPagos();
                 nomina.setOtrosPagos(OtrosPagos);
@@ -283,26 +290,33 @@ public class Nomina12 {
                     otroPago.setClave(getValue(objOtro.getClave().replace("*", "")));
                     otroPago.setConcepto(getValue(objOtro.getConcepto()));
                     otroPago.setImporte(getDecimal(objOtro.getImporte()));
-                    if(objOtro.getSubsidioCausado() != null && !objOtro.getSubsidioCausado().isEmpty()){
+                    if(!objOtro.getSubsidioCausado().isEmpty()){
                         //Creamos el nodo subsidioAlEmpleo
                         Nomina.OtrosPagos.OtroPago.SubsidioAlEmpleo subsidioAlEmpleo = factory.createNominaOtrosPagosOtroPagoSubsidioAlEmpleo();
-                        subsidioAlEmpleo.setSubsidioCausado(getDecimal(objOtro.getSubsidioCausado()));
+                        subsidioAlEmpleo.setSubsidioCausado(getDecimal(objOtro.getSubsidioCausado().getFirst()));
                         otroPago.setSubsidioAlEmpleo(subsidioAlEmpleo);
                     }
-                    if(objOtro.getSaldoAFavor() != null && !objOtro.getSaldoAFavor().isEmpty()){
-                        //Creamos el nodo SaldosAFavor
-                        Nomina.OtrosPagos.OtroPago.CompensacionSaldosAFavor saldosAFavor = factory.createNominaOtrosPagosOtroPagoCompensacionSaldosAFavor();
-                        saldosAFavor.setSaldoAFavor(getDecimal(objOtro.getSaldoAFavor()));
-                        saldosAFavor.setAño(Short.parseShort(objOtro.getAno()));
-                        saldosAFavor.setRemanenteSalFav(getDecimal(objOtro.getRemanenteSalFav()));
-                        otroPago.setCompensacionSaldosAFavor(saldosAFavor);
+                    CompensacionSaldosAFavor aCompensancionSaldoAFavor = objOtro.getCompensancionSaldoAFavor();
+                    if(aCompensancionSaldoAFavor != null)
+                    {
+                        String sRemanenteSalFav = aCompensancionSaldoAFavor.getRemanenteSalFav();
+                        if (sRemanenteSalFav != null && !sRemanenteSalFav.isEmpty())
+                        {
+                            //Creamos el nodo SaldosAFavor
+                            Nomina.OtrosPagos.OtroPago.CompensacionSaldosAFavor saldosAFavor = factory.createNominaOtrosPagosOtroPagoCompensacionSaldosAFavor();
+                        
+                            saldosAFavor.setSaldoAFavor(getDecimal(sRemanenteSalFav));
+                            saldosAFavor.setAño(Short.parseShort(aCompensancionSaldoAFavor.getAnio()));
+                            saldosAFavor.setRemanenteSalFav(getDecimal(aCompensancionSaldoAFavor.getRemanenteSalFav()));
+                            otroPago.setCompensacionSaldosAFavor(saldosAFavor);
+                        }
                     }
                     OtrosPagos.getOtroPago().add(otroPago);
                 }
 
             }
 
-            ArrayList arrIncapacidades = n9000.getComprobante().getConceptos().get(R).getIncapacidades().getIncapacidades();
+            List<Incapacidad> arrIncapacidades = n9000.getComprobante().getConceptos().get(R).getListaIncapacidades();
             int totIncapacidades = arrIncapacidades.size();
             if(totIncapacidades > 0){
                 //Creamos nodo Incapacidades
@@ -314,7 +328,7 @@ public class Nomina12 {
                     Nomina.Incapacidades.Incapacidad incapacidad = factory.createNominaIncapacidadesIncapacidad();
                     incapacidad.setDiasIncapacidad(Integer.parseInt(objIncapacidad.getDiasIncapacidad()));
                     incapacidad.setTipoIncapacidad(getValue(objIncapacidad.getTipoIncapacidad()));
-                    incapacidad.setImporteMonetario(getDecimal(objIncapacidad.getIDescuento()));
+                    incapacidad.setImporteMonetario(getDecimal(objIncapacidad.getDescuento()));
                     incapacidades.getIncapacidad().add(incapacidad);
                 }
 

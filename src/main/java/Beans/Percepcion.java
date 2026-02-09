@@ -1,81 +1,51 @@
 package Beans;
 
+import jakarta.xml.bind.annotation.XmlAccessType;
+import jakarta.xml.bind.annotation.XmlAccessorType;
+import jakarta.xml.bind.annotation.XmlElement;
+import jakarta.xml.bind.annotation.XmlElementWrapper;
+import jakarta.xml.bind.annotation.XmlType;
+import java.util.ArrayList;
+import java.util.List;
+import mx.com.edifact.nom2001.dto.request.AccionesOTitulos;
+import mx.com.edifact.nom2001.dto.request.HorasExtra;
+
 /**
  *
  * @author Uxmal
  */
+@XmlAccessorType(XmlAccessType.FIELD)
+@XmlType(name = "Percepcion")
 public class Percepcion {
-   private String Porden;
-   private String PTipoPercepcion;
-   private String PClave;
-   private String PConcepto;
-   private String PImporteGravado;
-   private String PImporteExento;
-   private String PUnidad;
-   //Variables para nomina 1.2
-   private String ValorMercado;
-   private String PrecioAlOtorgarse;
-   private String Horden;
-   private String HDias;
-   private String HTipoHoras;
-   private String HHorasExtra;
-   private String HImportePagado;
 
-    public String getValorMercado() {
-        return ValorMercado;
-    }
-
-    public String getPrecioAlOtorgarse() {
-        return PrecioAlOtorgarse;
-    }
-
-    public String getHorden() {
-        return Horden;
-    }
-
-    public String getHDias() {
-        return HDias;
-    }
-
-    public String getHTipoHoras() {
-        return HTipoHoras;
-    }
-
-    public String getHHorasExtra() {
-        return HHorasExtra;
-    }
-
-    public String getHImportePagado() {
-        return HImportePagado;
-    }
-
-    public void setValorMercado(String ValorMercado) {
-        this.ValorMercado = ValorMercado;
-    }
-
-    public void setPrecioAlOtorgarse(String PrecioAlOtorgarse) {
-        this.PrecioAlOtorgarse = PrecioAlOtorgarse;
-    }
-
-    public void setHorden(String Horden) {
-        this.Horden = Horden;
-    }
-
-    public void setHDias(String HDias) {
-        this.HDias = HDias;
-    }
-
-    public void setHTipoHoras(String HTipoHoras) {
-        this.HTipoHoras = HTipoHoras;
-    }
-
-    public void setHHorasExtra(String HHorasExtra) {
-        this.HHorasExtra = HHorasExtra;
-    }
-
-    public void setHImportePagado(String HImportePagado) {
-        this.HImportePagado = HImportePagado;
-    }
+    @XmlElement(name = "Porden")
+    private String Porden;
+    
+    @XmlElement(name = "PTipoPercepcion")
+    private String PTipoPercepcion;
+    
+    @XmlElement(name = "PClave")
+    private String PClave;
+    
+    @XmlElement(name = "PConcepto")
+    private String PConcepto;
+    
+    @XmlElement(name = "PImporteGravado")
+    private String PImporteGravado;
+    
+    @XmlElement(name = "PImporteExento")
+    private String PImporteExento;
+    
+    @XmlElement(name = "PUnidad")
+    private String PUnidad;
+    
+    //Variables para nomina 1.2
+    @XmlElement(name = "AccionesOTitulos")
+    private AccionesOTitulos accionesOTitulos;
+    
+    @XmlElementWrapper(name = "HorasExtras")
+    @XmlElement(name = "HorasExtra")
+    private final List<HorasExtra> listaHorasExtras = new ArrayList<>();
 
     public String getPorden() {
         return Porden;
@@ -131,5 +101,17 @@ public class Percepcion {
 
     public void setPUnidad(String PUnidad) {
         this.PUnidad = PUnidad;
+    }
+
+    public AccionesOTitulos getAccionesOTitulos() {
+        return accionesOTitulos;
+    }
+
+    public void setAccionesOTitulos(AccionesOTitulos accionesOTitulos) {
+        this.accionesOTitulos = accionesOTitulos;
+    }
+
+    public List<HorasExtra> getListaHorasExtras() {
+        return listaHorasExtras;
     }
 }

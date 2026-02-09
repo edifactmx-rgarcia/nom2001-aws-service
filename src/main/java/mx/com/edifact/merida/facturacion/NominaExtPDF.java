@@ -1,7 +1,7 @@
 package mx.com.edifact.merida.facturacion;
 
 import Beans.Deduccion;
-import Beans.Emisor;
+import mx.com.edifact.nom2001.entity.Emisor;
 import Beans.ExpedidoEn;
 import Beans.N9000;
 import Beans.Percepcion;
@@ -358,7 +358,7 @@ public class NominaExtPDF extends JPDF{
         this.setFont("", "B");
         this.cell("No de Serie del CSD del emisor:", 50, "L", "", 0);
         this.setFont("", "");
-        this.cell(emisor.getNocertificado(), 50, "L", "", 1);
+        this.cell(emisor.getCsd().getSerial(), 50, "L", "", 1);
         max = Math.max(max, this.getY());
         this.setXY(115, max);
         this.setFont("", "B", 8);
@@ -428,8 +428,8 @@ public class NominaExtPDF extends JPDF{
             }
             tpercepcion = arrPercepciones1.size();
         }
-        if (n9000.getComprobante().getConceptos().get(0).getDeducciones().getDeduccion() != null) //RAMON
-            tdeduccion = n9000.getComprobante().getConceptos().get(0).getDeducciones().getDeduccion().size(); //RAMON
+        
+        tdeduccion = n9000.getComprobante().getConceptos().get(0).getListaDeducciones().size(); //RAMON
         int maxConceptos = Math.max(tpercepcion, tdeduccion);
         int minConceptos = Math.min(tpercepcion, tdeduccion);
         int tipoConcepto;
@@ -449,9 +449,9 @@ public class NominaExtPDF extends JPDF{
             this.cell("$ "+ Format.number(total+"",2) , w[2], "R");
             //Deducciones
             this.setX(w[0] + w[1] + w[2]);
-            Deduccion deduccion = (Deduccion) n9000.getComprobante().getConceptos().get(0).getDeducciones().getDeduccion().get(i);  //RAMON
+            Deduccion deduccion = n9000.getComprobante().getConceptos().get(0).getListaDeducciones().get(i);  //RAMON
             this.setFont("", "");
-            this.cell(deduccion.getDTipoPercepcion() +" " + deduccion.getDClave()+ " " + deduccion.getDConcepto() , w[3], "L");
+            this.cell(deduccion.getDTipoDeduccion()+" " + deduccion.getDClave()+ " " + deduccion.getDConcepto() , w[3], "L");
             float impgra = Float.parseFloat(Format.number(deduccion.getDImporteExento(),2, ".", ""));
             float impexe = Float.parseFloat(Format.number(deduccion.getDImporteGravado(), 2, ".", ""));
             float tot = impgra + impexe;
@@ -472,10 +472,10 @@ public class NominaExtPDF extends JPDF{
                 this.cell("$ "+ Format.number(total+"",2) , w[2], "R");
                 this.ln();
             } else {
-                Deduccion concepto = (Deduccion) n9000.getComprobante().getConceptos().get(0).getDeducciones().getDeduccion().get(i); //RAMON
+                Deduccion concepto = n9000.getComprobante().getConceptos().get(0).getListaDeducciones().get(i); //RAMON
                 this.setFont("", "");
                 this.setX(w[0] + w[1] + w[2]);
-                this.cell(concepto.getDTipoPercepcion() +" " + concepto.getDClave()+ " " + concepto.getDConcepto() , w[3], "L");
+                this.cell(concepto.getDTipoDeduccion()+" " + concepto.getDClave()+ " " + concepto.getDConcepto() , w[3], "L");
                 float impgra = Float.parseFloat(Format.number(concepto.getDImporteExento(),2, ".", ""));
                 float impexe = Float.parseFloat(Format.number(concepto.getDImporteGravado(), 2, ".", ""));
                 float tot = impgra + impexe;

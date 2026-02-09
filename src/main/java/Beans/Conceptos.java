@@ -1,26 +1,41 @@
 package Beans;
 
+import jakarta.xml.bind.annotation.XmlAccessType;
+import jakarta.xml.bind.annotation.XmlAccessorType;
+import jakarta.xml.bind.annotation.XmlElement;
+import jakarta.xml.bind.annotation.XmlElementWrapper;
+import jakarta.xml.bind.annotation.XmlType;
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  *
  * @author Uxmal
  */
+@XmlAccessorType(XmlAccessType.FIELD)
+@XmlType(name = "Conceptos")
 public class Conceptos {
+    
+    @XmlElement(name = "Percepciones")
     private Percepciones Percepciones;
-    private Deducciones Deducciones;
-    private Incapacidades Incapacidades;
-    private HorasExtras HorasExptras;
+    
+    @XmlElementWrapper(name = "Deducciones")
+    @XmlElement(name = "Deduccion")
+    private final List<Deduccion> ListaDeducciones = new ArrayList<>();
+    
     //Variables para nomina 1.2
-    private OtrosPagos OtrosPagos;
+    @XmlElementWrapper(name = "OtrosPagos")
+    @XmlElement(name = "OtroPago")
+    private final List<OtroPago> listaOtrosPagos = new ArrayList<>();
+    
+    @XmlElementWrapper(name = "Incapacidades")
+    @XmlElement(name = "Incapacidad")
+    private final List<Incapacidad> listaIncapacidades = new ArrayList<>();
+    
     // Variables para uso informativo
-    private Informativos informativos;
-
-    public OtrosPagos getOtrosPagos() {
-        return OtrosPagos;
-    }
-
-    public void setOtrosPagos(OtrosPagos OtrosPagos) {
-        this.OtrosPagos = OtrosPagos;
-    }
+    @XmlElementWrapper(name = "Informativos")
+    @XmlElement(name = "Informativo")
+    private final List<Informativo> listaInformativos = new ArrayList<>();
 
     public Percepciones getPercepciones() {
         return Percepciones;
@@ -30,36 +45,20 @@ public class Conceptos {
         this.Percepciones = Percepciones;
     }
 
-    public Deducciones getDeducciones() {
-        return Deducciones;
+    public List<Deduccion> getListaDeducciones() {
+        return ListaDeducciones;
     }
 
-    public void setDeducciones(Deducciones Deducciones) {
-        this.Deducciones = Deducciones;
+    public List<OtroPago> getListaOtrosPagos() {
+        return listaOtrosPagos;
     }
 
-    public Incapacidades getIncapacidades() {
-        return Incapacidades;
+    public List<Incapacidad> getListaIncapacidades() {
+        return listaIncapacidades;
     }
 
-    public void setIncapacidades(Incapacidades Incapacidades) {
-        this.Incapacidades = Incapacidades;
-    }
-
-    public HorasExtras getHorasExptras() {
-        return HorasExptras;
-    }
-
-    public void setHorasExptras(HorasExtras HorasExptras) {
-        this.HorasExptras = HorasExptras;
-    }
-
-    public Informativos getInformativos() {
-        return informativos;
-    }
-
-    public void setInformativos(Informativos informativos) {
-        this.informativos = informativos;
+    public List<Informativo> getListaInformativos() {
+        return listaInformativos;
     }
     
 }

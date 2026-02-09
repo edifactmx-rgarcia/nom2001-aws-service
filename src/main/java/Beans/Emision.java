@@ -4,40 +4,85 @@
  */
 package Beans;
 
+import jakarta.xml.bind.annotation.XmlAccessType;
+import jakarta.xml.bind.annotation.XmlAccessorType;
+import jakarta.xml.bind.annotation.XmlElement;
+import jakarta.xml.bind.annotation.XmlType;
+import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
+import mx.com.edifact.nom2001.dto.request.Titulos;
+import mx.com.edifact.nom2001.parser.SiNoAdapter;
+
 /**
  *
  * @author Uxmal
  */
+@XmlAccessorType(XmlAccessType.FIELD)
+@XmlType(name = "Emision")
 public class Emision {
-    private String RfcEmpresa;
-    private String FechaEmision;
-    private String Serie;
-    private String Folio;
-    private String regPatronal;
-    private String leyenda;
-    //variables para nomina 1.2
-    private String CURP;
-    private String RfcPatronOrigen;
-    private String OrigenRecurso;
-    private String MontoRecursoPropio;
-    //variable para el cfdi 3.3
-    private String confirmacion;
-    // Variables exclusivas nom
-    private boolean percepcionesAdicionales;
-    private boolean otrosPagos;
-    private boolean deduccionesInformativas;
-    private boolean desglosarSubcontratacion;
-    private boolean leyendasFiscales;
-    private boolean leyendasFiscalesTemporal;
+    
+    @XmlElement (name = "Version")
     private String version;
+    
+    @XmlElement (name = "RfcEmpresa")
+    private String RfcEmpresa;
+    
+    @XmlElement (name = "RegistroPatronal")
+    private String regPatronal;
+    
+    @XmlElement (name = "FechaEmision")
+    private String FechaEmision;
+    
+    @XmlElement (name = "Serie")
+    private String Serie;
+    
+    @XmlElement (name = "Folio")
+    private String Folio;
+    
+    @XmlElement (name = "Leyenda")
+    private String leyenda;
+    
+    //variables para nomina 1.2
+    @XmlElement (name = "Curp")
+    private String CURP;
+    
+    @XmlElement (name = "RfcPatronOrigen")
+    private String RfcPatronOrigen;
+    
+    @XmlElement (name = "OrigenRecurso")
+    private String OrigenRecurso;
+    
+    @XmlElement (name = "MontoRecursoPropio")
+    private String MontoRecursoPropio;
+    
+    //variable para el cfdi 3.3
+    @XmlElement (name = "Confirmacion")
+    private String confirmacion;
+    
+    // Variables exclusivas nom
+    @XmlElement(name = "Titulos")
+    private Titulos titulos = new Titulos();
+    
+    @XmlElement(name = "DesglosarSubcontratacion")
+    @XmlJavaTypeAdapter(SiNoAdapter.class)
+    private Boolean desglosarSubcontratacion;
+    
+    @XmlElement(name = "LeyendasFiscales")
+    @XmlJavaTypeAdapter(SiNoAdapter.class)
+    private Boolean leyendasFiscales = false;
+    
+    @XmlElement(name = "LeyendasFiscalesTemporal")
+    @XmlJavaTypeAdapter(SiNoAdapter.class)
+    private Boolean leyendasFiscalesTemporal;
+    
+    @XmlElement (name = "IdNom2001")
     private String idNom2001;
+    
     // Refacturacion
-    private boolean refacturacion = false;
+    @XmlElement(name = "Refacturacion")
+    @XmlJavaTypeAdapter(SiNoAdapter.class)
+    private Boolean refacturacion = false;
 
     public Emision() {
-        this.percepcionesAdicionales = true;
-        this.otrosPagos = true;
-        this.deduccionesInformativas = true;
         this.desglosarSubcontratacion = false;
     }
 
@@ -122,51 +167,30 @@ public class Emision {
         this.leyenda = leyenda;
     }
 
-    public boolean isPercepcionesAdicionales() {
-        return percepcionesAdicionales;
-    }
+    public Titulos getTitulos() { return titulos; }
+    public void setTitulos(Titulos titulos) { this.titulos = titulos; }
 
-    public void setPercepcionesAdicionales(boolean percepcionesAdicionales) {
-        this.percepcionesAdicionales = percepcionesAdicionales;
-    }
-
-    public boolean isOtrosPagos() {
-        return otrosPagos;
-    }
-
-    public void setOtrosPagos(boolean otrosPagos) {
-        this.otrosPagos = otrosPagos;
-    }
-
-    public boolean isDeduccionesInformativas() {
-        return deduccionesInformativas;
-    }
-
-    public void setDeduccionesInformativas(boolean deduccionesInformativas) {
-        this.deduccionesInformativas = deduccionesInformativas;
-    }
-
-    public boolean isDesglosarSubcontratacion() {
+    public Boolean isDesglosarSubcontratacion() {
         return desglosarSubcontratacion;
     }
 
-    public void setDesglosarSubcontratacion(boolean desglosarSubcontratacion) {
+    public void setDesglosarSubcontratacion(Boolean desglosarSubcontratacion) {
         this.desglosarSubcontratacion = desglosarSubcontratacion;
     }
 
-    public boolean isLeyendasFiscales() {
+    public Boolean isLeyendasFiscales() {
         return leyendasFiscales;
     }
 
-    public void setLeyendasFiscales(boolean leyendasFiscales) {
+    public void setLeyendasFiscales(Boolean leyendasFiscales) {
         this.leyendasFiscales = leyendasFiscales;
     }
 
-    public boolean isLeyendasFiscalesTemporal() {
+    public Boolean isLeyendasFiscalesTemporal() {
         return leyendasFiscalesTemporal;
     }
 
-    public void setLeyendasFiscalesTemporal(boolean leyendasFiscalesTemporal) {
+    public void setLeyendasFiscalesTemporal(Boolean leyendasFiscalesTemporal) {
         this.leyendasFiscalesTemporal = leyendasFiscalesTemporal;
     }
 
@@ -194,11 +218,11 @@ public class Emision {
         this.idNom2001 = idNom2001;
     }
 
-    public boolean isRefacturacion() {
+    public Boolean isRefacturacion() {
         return refacturacion;
     }
 
-    public void setRefacturacion(boolean refacturacion) {
+    public void setRefacturacion(Boolean refacturacion) {
         this.refacturacion = refacturacion;
     }
 }

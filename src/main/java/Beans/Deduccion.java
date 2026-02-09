@@ -1,18 +1,41 @@
 package Beans;
 
+import jakarta.xml.bind.annotation.XmlAccessType;
+import jakarta.xml.bind.annotation.XmlAccessorType;
+import jakarta.xml.bind.annotation.XmlElement;
+import jakarta.xml.bind.annotation.XmlType;
+
 /**
  *
  * @author Uxmal
  */
+@XmlAccessorType(XmlAccessType.FIELD)
+@XmlType(name = "Deduccion")
 public class Deduccion {
+    
+    @XmlElement(name = "Dorden")
     private String Dorden;
-    private String DTipoPercepcion;
+    
+    @XmlElement(name = "DTipoDeduccion")
+    private String DTipoDeduccion;
+    
+    @XmlElement(name = "DClave")
     private String DClave;
+    
+    @XmlElement(name = "DConcepto")
     private String DConcepto;
+    
+    @XmlElement(name = "DImporteGravado")
     private String DImporteGravado;
+    
+    @XmlElement(name = "DImporteExento")
     private String DImporteExento;
+    
+    @XmlElement(name = "DUnidad")
     private String DUnidad;
+    
     //variable para nomina 1.2
+    @XmlElement(name = "DImporte")
     private String DImporte;
 
     public String getDImporte() {
@@ -30,12 +53,12 @@ public class Deduccion {
         this.Dorden = Dorden;
     }
 
-    public String getDTipoPercepcion() {
-        return DTipoPercepcion;
+    public String getDTipoDeduccion() {
+        return DTipoDeduccion;
     }
 
-    public void setDTipoPercepcion(String DTipoPercepcion) {
-        this.DTipoPercepcion = DTipoPercepcion;
+    public void setDTipoDeduccion(String DTipoDeduccion) {
+        this.DTipoDeduccion = DTipoDeduccion;
     }
 
     public String getDClave() {

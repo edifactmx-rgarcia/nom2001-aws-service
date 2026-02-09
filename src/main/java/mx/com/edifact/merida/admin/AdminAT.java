@@ -1,8 +1,10 @@
 package mx.com.edifact.merida.admin;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import mx.com.edifact.merida.utilerias.ConnectionManager;
+import mx.com.edifact.nom2001.config.DataSourceProvider;
 
 /**
  *
@@ -10,22 +12,24 @@ import mx.com.edifact.merida.utilerias.ConnectionManager;
  */
 public class AdminAT {
     
-    public static String ambienteTimbrado(String rfc){
-        String ambiente = "PRUEBAS";
-        ConnectionManager con = new ConnectionManager();
-        con.connect();
-        String query = "SELECT valor FROM portal_parametro "
+    public static String ambienteTimbrado(String sRfc){
+        String sAmbiente = "PRUEBAS";
+        String sQuery = "SELECT valor FROM portal_parametro "
                 + "INNER JOIN emisor ON emisor.portal_id = portal_parametro.portal_id "
-                + "WHERE parametro_id = 10 AND emisor.rfc = '" + rfc + "'";
-        ResultSet rs = con.exec(query);
-        try {
-            if (rs != null && rs.next()){
-                ambiente = rs.getString("valor");
+                + "WHERE parametro_id = 10 AND emisor.rfc = ?";
+        
+        try (Connection conn = DataSourceProvider.getDataSource().getConnection();
+                PreparedStatement pst = conn.prepareStatement(sQuery)) {
+            pst.setString(1, sRfc);
+            
+            try (ResultSet rs = pst.executeQuery ()) {
+                if (rs != null && rs.next()){
+                    sAmbiente = rs.getString("valor");
+                }
             }
         } catch (SQLException ignore) {
             
         }
-        con.disconnect();
-        return ambiente;
+        return sAmbiente;
     }
 }

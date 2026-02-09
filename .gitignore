@@ -23,6 +23,7 @@ src/main/resources/auth.conf
 
 ### NetBeans ###
 nb-configuration.xml
+nbactions.xml
 /nbproject/private/
 /nbbuild/
 /dist/

@@ -40,6 +40,12 @@ public class ComprobanteBuilder {
                 descuento = descuento.add(descuentoTemp);
         }
         total=total.add(subtotal);
+        
+        // Completar información de totales
+        bComprobante.setSubtotal(subtotal.toString());
+        bComprobante.setDescuento(descuento.toString());
+        bComprobante.setTotal(total.toString());
+        
         ObjectFactory factory = new ObjectFactory();
         
         //Nodo comprobante

@@ -49,6 +49,7 @@ public class EmisorDAO {
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     emisor = new Emisor();
+                    emisor.setId(rs.getInt("id"));
                     emisor.setRFC(rs.getString("rfc"));
                     emisor.setNombre(rs.getString("name"));
                     emisor.setCalle(rs.getString("street"));

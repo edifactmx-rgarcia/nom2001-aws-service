@@ -39,6 +39,9 @@ public class Comprobante {
     
     private String hashNom2001;
     private String hashUnico;
+    private String subtotal;
+    private String descuento;
+    private String total;
     
     public Emision getEmision() {
         return Emision;
@@ -106,5 +109,29 @@ public class Comprobante {
 
     public void setHashUnico(String hashUnico) {
         this.hashUnico = hashUnico;
+    }
+
+    public String getSubtotal() {
+        return subtotal;
+    }
+
+    public void setSubtotal(String subtotal) {
+        this.subtotal = subtotal;
+    }
+
+    public String getDescuento() {
+        return descuento;
+    }
+
+    public void setDescuento(String descuento) {
+        this.descuento = descuento;
+    }
+
+    public String getTotal() {
+        return total;
+    }
+
+    public void setTotal(String total) {
+        this.total = total;
     }
 }

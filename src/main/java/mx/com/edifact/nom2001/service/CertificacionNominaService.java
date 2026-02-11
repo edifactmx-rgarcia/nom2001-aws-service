@@ -4,7 +4,6 @@ import Beans.TimbreFiscal;
 import jakarta.xml.bind.JAXBException;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.OutputStream;
 import java.security.PrivateKey;
 import java.util.Base64;
 import java.util.List;
@@ -42,6 +41,7 @@ public class CertificacionNominaService {
     private final ComplementoNomina12Builder aComplementoBuilder;
     private final SelloDigitalGenerator aSelloDigitalGenerator;
     private final TimbradoService timbradoService;
+    private final ReciboService aReciboService;
 
     public CertificacionNominaService(JaxbXmlWriter writer) {
         this.writer = writer;
@@ -55,6 +55,7 @@ public class CertificacionNominaService {
         }
         EdifactProvider edifact = new EdifactProvider();
         timbradoService = new TimbradoService(edifact);
+        aReciboService = new ReciboService();
     }
 
     public CertificacionNominaResponse procesar(NOM2001 nom2001) {
@@ -92,7 +93,8 @@ public class CertificacionNominaService {
                 ByteArrayOutputStream baos = aPdfGenerator.createPdf(emisorEntity, aNom2001Comprobante, aTimbreFiscal, qrImage);
                 response.setPdf(Base64.getEncoder().encodeToString(baos.toByteArray()));
                 response.setUuid(aTimbreFiscal.getUUID());
-                //TO-DO guar en base de datos
+                
+                aReciboService.saveDocument(aNom2001Comprobante, aTimbreFiscal, emisorEntity);
             }
             // Aquí posiblemente se podría enviar un registro a la base de datos con el error
             

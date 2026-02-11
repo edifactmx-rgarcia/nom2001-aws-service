@@ -1,0 +1,48 @@
+package mx.com.edifact.nom2001.service;
+
+import Beans.Comprobante;
+import Beans.TimbreFiscal;
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.util.List;
+import mx.com.edifact.nom2001.config.DataSourceProvider;
+import mx.com.edifact.nom2001.dao.DigitalStampDAO;
+import mx.com.edifact.nom2001.dao.DocumentComplementDAO;
+import mx.com.edifact.nom2001.dao.DocumentDAO;
+import mx.com.edifact.nom2001.dto.database.DocumentComplementDTO;
+import mx.com.edifact.nom2001.dto.database.DocumentDTO;
+import mx.com.edifact.nom2001.entity.Emisor;
+import mx.com.edifact.nom2001.mapper.DocumentComplementMapper;
+import mx.com.edifact.nom2001.mapper.DocumentMapper;
+
+/**
+ *
+ * @author rgarcia
+ */
+public class ReciboService {
+    
+    private final DocumentDAO aDocumentDAO = new DocumentDAO();
+    private final DigitalStampDAO aDigitalStampDAO = new DigitalStampDAO();
+    private final DocumentComplementDAO aDocumentComplementDAO = new DocumentComplementDAO();
+    private final DocumentMapper aDocumentMapper = new DocumentMapper();
+    private final DocumentComplementMapper aDocumentComplementMapper = new DocumentComplementMapper();
+    
+    public void saveDocument (Comprobante aComprobante, TimbreFiscal aTimbreFiscal, Emisor aEmisorEntity) throws SQLException {
+        try (Connection conn = DataSourceProvider.getDataSource().getConnection()) {
+            conn.setAutoCommit(false);
+            
+            try {
+                DocumentDTO aDocumentDTO = aDocumentMapper.toDTO(aComprobante, aEmisorEntity);
+                List<DocumentComplementDTO> listaDocumentComplement = aDocumentComplementMapper.toDTO(aComprobante);
+                
+                int nDocumentId = aDocumentDAO.save(aDocumentDTO, conn);
+                aDigitalStampDAO.save(aTimbreFiscal, nDocumentId, conn);
+                aDocumentComplementDAO.save(listaDocumentComplement, nDocumentId, conn);
+                conn.commit();
+            } catch(SQLException ex) {
+                conn.rollback();
+                throw ex;
+            }
+        } 
+    }
+}

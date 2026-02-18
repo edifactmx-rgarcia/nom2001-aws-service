@@ -42,6 +42,7 @@ public class CertificacionNominaService {
     private final SelloDigitalGenerator aSelloDigitalGenerator;
     private final TimbradoService timbradoService;
     private final ReciboService aReciboService;
+    private final S3Service aS3Service;
 
     public CertificacionNominaService(JaxbXmlWriter writer) {
         this.writer = writer;
@@ -56,6 +57,7 @@ public class CertificacionNominaService {
         EdifactProvider edifact = new EdifactProvider();
         timbradoService = new TimbradoService(edifact);
         aReciboService = new ReciboService();
+        aS3Service = new S3Service();
     }
 
     public CertificacionNominaResponse procesar(NOM2001 nom2001) {
@@ -88,6 +90,7 @@ public class CertificacionNominaService {
                 TimbreFiscal aTimbreFiscal = TimbreFiscalSaxUtils.extractExtraData(response.getXml());
                 String sReceptorRfc = aNom2001Comprobante.getEmpleado().getRfcEmpleado();
                 String sTotal = aCfdiComprobante.getTotal().toString();
+                String sFechaEmision = aNom2001Comprobante.getEmision().getFechaEmision();
                 byte[] qrImage = QRUtils.generateImage(sRfcEmisor, sReceptorRfc, sTotal, aTimbreFiscal);
                 PdfGenerator aPdfGenerator = new PdfGenerator();
                 ByteArrayOutputStream baos = aPdfGenerator.createPdf(emisorEntity, aNom2001Comprobante, aTimbreFiscal, qrImage);
@@ -95,6 +98,10 @@ public class CertificacionNominaService {
                 response.setUuid(aTimbreFiscal.getUUID());
                 
                 aReciboService.saveDocument(aNom2001Comprobante, aTimbreFiscal, emisorEntity);
+                {
+                    byte[] xmlContent = Base64.getDecoder().decode(response.getXml());
+                    aS3Service.uploadFiles(sRfcEmisor, sFechaEmision, aTimbreFiscal.getUUID(), xmlContent, baos.toByteArray());
+                }
             }
             // Aquí posiblemente se podría enviar un registro a la base de datos con el error
             

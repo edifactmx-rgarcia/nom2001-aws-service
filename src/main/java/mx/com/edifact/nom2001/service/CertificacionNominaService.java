@@ -88,6 +88,9 @@ public class CertificacionNominaService {
             CertificacionNominaResponse response = timbradoService.stamp (emisorEntity, xmlBase64.toString());
             if ("100".equals(response.getCodigo())) {
                 TimbreFiscal aTimbreFiscal = TimbreFiscalSaxUtils.extractExtraData(response.getXml());
+                if (aReciboService.existsByUuid (emisorEntity.getId(), aTimbreFiscal.getUUID())) {
+                    return new CertificacionNominaResponse("2100", "El documento ya fue generado previamente");
+                }
                 String sReceptorRfc = aNom2001Comprobante.getEmpleado().getRfcEmpleado();
                 String sTotal = aCfdiComprobante.getTotal().toString();
                 String sFechaEmision = aNom2001Comprobante.getEmision().getFechaEmision();
@@ -97,7 +100,10 @@ public class CertificacionNominaService {
                 response.setPdf(Base64.getEncoder().encodeToString(baos.toByteArray()));
                 response.setUuid(aTimbreFiscal.getUUID());
                 
+                // Proceso para almacenar documento en base de datos
                 aReciboService.saveDocument(aNom2001Comprobante, aTimbreFiscal, emisorEntity);
+                
+                // Proceso para almacenar documento en buckets
                 {
                     byte[] xmlContent = Base64.getDecoder().decode(response.getXml());
                     aS3Service.uploadFiles(sRfcEmisor, sFechaEmision, aTimbreFiscal.getUUID(), xmlContent, baos.toByteArray());

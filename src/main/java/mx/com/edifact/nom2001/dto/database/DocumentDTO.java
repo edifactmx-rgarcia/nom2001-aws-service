@@ -29,5 +29,6 @@ public class DocumentDTO {
     private String taxRegime;
     private String registroPatronal;
     private String status;
+    private String uuid;
     
 }

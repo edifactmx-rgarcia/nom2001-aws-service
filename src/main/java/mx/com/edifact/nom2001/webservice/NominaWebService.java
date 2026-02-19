@@ -25,7 +25,7 @@ public class NominaWebService {
     @WebResult(name = "factura")
     public CertificacionNominaResponse CertificacionNomina(@WebParam(name = "xmlInput") String sXmlInput) {
         if (sXmlInput == null || sXmlInput.trim().isEmpty()) {
-            throw new RuntimeException("El XML de entrada no puede estar vacío");
+            return new CertificacionNominaResponse("2005", "El XML de entrada es obligatorio y no fue proporcionado.");
         }
         
         Nom2001Parser aParser = new Nom2001Parser();

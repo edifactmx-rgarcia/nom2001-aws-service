@@ -5,6 +5,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.Optional;
 import mx.com.edifact.nom2001.dto.database.DocumentDTO;
 
 /**
@@ -16,8 +17,8 @@ public class DocumentDAO {
     public int save(DocumentDTO aDocument, Connection conn) throws SQLException {
     
         String sQuery = """
-                        INSERT INTO documents(company_id, folio_erp, serie, folio, date, payment_method, payment_way, subtotal, discount, currency, total, cfdi_type, document_type, place_of_issue, tax_regime, registro_patronal, status)
-                        VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        INSERT INTO documents(company_id, folio_erp, serie, folio, date, payment_method, payment_way, subtotal, discount, currency, total, cfdi_type, document_type, place_of_issue, tax_regime, registro_patronal, status, uuid)
+                        VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         """;
         
         try (PreparedStatement pst = conn.prepareStatement(sQuery, Statement.RETURN_GENERATED_KEYS)) {
@@ -38,6 +39,7 @@ public class DocumentDAO {
             pst.setString(15, aDocument.getTaxRegime());
             pst.setString(16, aDocument.getRegistroPatronal());
             pst.setString(17, aDocument.getStatus());
+            pst.setString(18, aDocument.getUuid());
             
             pst.execute();
             
@@ -47,6 +49,35 @@ public class DocumentDAO {
                 }
                 throw new SQLException("No se generó el Document ID");
             }
+        }
+    }
+    
+    public boolean existsByUuid(Integer nCompanyId, String sUuid, Connection conn) throws SQLException {
+        String sQuery = """
+                        SELECT 1 FROM documents WHERE company_id = ? AND uuid = ?
+                        """;
+        try (PreparedStatement pst = conn.prepareStatement(sQuery)) {
+            pst.setInt(1, nCompanyId);
+            pst.setString(2, sUuid);
+            
+            ResultSet rs = pst.executeQuery();
+            return rs.next();
+        }
+    }
+    
+    public Optional<String> findStatusByUuid (Integer nCompanyId, String sUuid, Connection conn) throws SQLException {
+        String sQuery = """
+                        SELECT status FROM documents WHERE company_id = ? AND uuid = ?
+                        """;
+        try (PreparedStatement pst = conn.prepareStatement(sQuery)) {
+            pst.setInt(1, nCompanyId);
+            pst.setString(2, sUuid);
+            
+            ResultSet rs = pst.executeQuery();
+            if (rs.next()) {
+                return Optional.of(rs.getString("status"));
+            }
+            return Optional.empty();
         }
     }
 }

@@ -32,7 +32,7 @@ public class ReciboService {
             conn.setAutoCommit(false);
             
             try {
-                DocumentDTO aDocumentDTO = aDocumentMapper.toDTO(aComprobante, aEmisorEntity);
+                DocumentDTO aDocumentDTO = aDocumentMapper.toDTO(aComprobante, aEmisorEntity, aTimbreFiscal.getUUID());
                 List<DocumentComplementDTO> listaDocumentComplement = aDocumentComplementMapper.toDTO(aComprobante);
                 
                 int nDocumentId = aDocumentDAO.save(aDocumentDTO, conn);
@@ -44,5 +44,11 @@ public class ReciboService {
                 throw ex;
             }
         } 
+    }
+    
+    public boolean existsByUuid (Integer nCompanyId, String sUuid) throws SQLException {
+        try (Connection conn = DataSourceProvider.getDataSource().getConnection()) {
+            return aDocumentDAO.existsByUuid(nCompanyId, sUuid, conn);
+        }
     }
 }

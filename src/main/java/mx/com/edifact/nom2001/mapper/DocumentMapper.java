@@ -16,7 +16,7 @@ import mx.com.edifact.nom2001.entity.Emisor;
  */
 public class DocumentMapper {
     
-    public DocumentDTO toDTO(Comprobante aComprobante, Emisor aEmisorEntity) {
+    public DocumentDTO toDTO(Comprobante aComprobante, Emisor aEmisorEntity, String sUuid) {
         Emision aEmision = aComprobante.getEmision();
         return DocumentDTO.builder()
                 .companyId(aEmisorEntity.getId())
@@ -36,6 +36,7 @@ public class DocumentMapper {
                 .taxRegime(aEmisorEntity.getRegimenfiscal())
                 .registroPatronal(aEmision.getRegPatronal())
                 .status("STAMPED")
+                .uuid(sUuid)
                 .build();
     }
 }

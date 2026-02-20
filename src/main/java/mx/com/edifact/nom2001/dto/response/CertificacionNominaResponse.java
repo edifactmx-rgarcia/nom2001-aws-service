@@ -1,11 +1,14 @@
 package mx.com.edifact.nom2001.dto.response;
 
+import jakarta.xml.bind.annotation.XmlAccessType;
+import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlType;
 
 /**
  *
  * @author rgarcia
  */
+@XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "CertificacionResponse")
 public class CertificacionNominaResponse {
 
@@ -48,6 +51,6 @@ public class CertificacionNominaResponse {
     public String getUuid() {
         return uuid;
     }
-    
-    
+
+
 }

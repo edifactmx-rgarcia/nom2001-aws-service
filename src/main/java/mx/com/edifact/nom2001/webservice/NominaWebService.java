@@ -29,9 +29,11 @@ public class NominaWebService {
     
     static {
         try {
+            // Validar la conexión a la base de datos
             DataSource ds = DataSourceProvider.getDataSource();
             ds.getConnection().close();
             System.out.println("DataSource y BD validados correctamente.");
+            
         } catch (Exception e) {
             throw new RuntimeException("Error crítico de infraestructura. No se pudo inicializar la aplicación por problema de BD.", e);
         }

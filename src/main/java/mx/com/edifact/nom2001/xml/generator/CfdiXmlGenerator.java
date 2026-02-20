@@ -10,7 +10,7 @@ import mx.gob.sat.cfd._4.Comprobante.Complemento;
  */
 public class CfdiXmlGenerator {
 
-    public void assemble(Comprobante comprobante, List<Object> listaComplementos) throws Exception {
+    public void assemble(Comprobante comprobante, List<Object> listaComplementos) {
         if (listaComplementos == null || listaComplementos.isEmpty()) {
             return;
         }

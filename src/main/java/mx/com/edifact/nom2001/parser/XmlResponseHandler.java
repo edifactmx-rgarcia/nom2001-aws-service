@@ -1,5 +1,6 @@
 package mx.com.edifact.nom2001.parser;
 
+import mx.com.edifact.nom2001.dto.CertificacionResult;
 import mx.com.edifact.nom2001.dto.response.CertificacionNominaResponse;
 import org.xml.sax.Attributes;
 import org.xml.sax.helpers.DefaultHandler;
@@ -10,10 +11,10 @@ import org.xml.sax.helpers.DefaultHandler;
  */
 public class XmlResponseHandler extends DefaultHandler {
 
-    private StringBuilder currentValue = new StringBuilder();
-    private final CertificacionNominaResponse aResponse = new CertificacionNominaResponse();
+    private final StringBuilder currentValue = new StringBuilder();
+    private final CertificacionResult aResponse = new CertificacionResult();
 
-    public CertificacionNominaResponse getResult() {
+    public CertificacionResult getResult() {
         return aResponse;
     }
 
@@ -31,14 +32,14 @@ public class XmlResponseHandler extends DefaultHandler {
     @Override
     public void endElement(String uri, String localName, String qName) {
         String name = localName != null && !localName.isEmpty() ? localName : qName;
-        if ("codigoResultado".equalsIgnoreCase(name)) { aResponse.setCodigo(currentValue.toString().trim()); }
-        if ("codigoDescripcion".equalsIgnoreCase(name)) { aResponse.setMensaje(currentValue.toString().trim()); }
+        if ("codigoResultado".equalsIgnoreCase(name)) { aResponse.setCode(currentValue.toString().trim()); }
+        if ("codigoDescripcion".equalsIgnoreCase(name)) { aResponse.setMessage(currentValue.toString().trim()); }
         if ("documentoTimbrado".equalsIgnoreCase(name)) { aResponse.setXml(currentValue.toString().trim()); }
     }
 
     @Override
     public void endDocument() {
-        if (!"100".equals(aResponse.getCodigo())) {
+        if (!"100".equals(aResponse.getCode())) {
             aResponse.setXml(null);
         }
     }

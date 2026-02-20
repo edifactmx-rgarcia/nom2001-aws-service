@@ -1,6 +1,6 @@
 package mx.com.edifact.nom2001.xml.generator;
 
-import mx.com.edifact.nom2001.dto.response.CertificacionNominaResponse;
+import mx.com.edifact.nom2001.dto.CertificacionResult;
 
 /**
  *
@@ -12,5 +12,5 @@ public interface PacProvider {
     String buildEnvelope(String rfc, String invoiceXml);
     
     // 2. Extraer el XML timbrado de la respuesta (Lógica específica de cada PAC)
-    CertificacionNominaResponse parseResponse(String xmlResponse);
+    CertificacionResult parseResponse(String xmlResponse);
 }

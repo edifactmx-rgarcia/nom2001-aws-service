@@ -5,7 +5,7 @@ import java.io.StringReader;
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.parsers.SAXParser;
 import javax.xml.parsers.SAXParserFactory;
-import mx.com.edifact.nom2001.dto.response.CertificacionNominaResponse;
+import mx.com.edifact.nom2001.dto.CertificacionResult;
 import mx.com.edifact.nom2001.parser.XmlResponseHandler;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
@@ -28,7 +28,7 @@ public class EdifactProvider implements PacProvider {
     }
 
     @Override
-    public CertificacionNominaResponse parseResponse(String xmlResponse) {
+    public CertificacionResult parseResponse(String xmlResponse) {
         if (xmlResponse == null || xmlResponse.isBlank()) {
             throw new IllegalArgumentException("La respuesta del PAC está vacía.");
         }

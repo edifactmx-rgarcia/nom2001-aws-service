@@ -11,6 +11,8 @@ import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.transform.OutputKeys;
 import javax.xml.transform.Transformer;
@@ -20,6 +22,8 @@ import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
 import mx.com.edifact.nom2001.dto.SchemaPair;
+import mx.com.edifact.nom2001.exception.ErrorCode;
+import mx.com.edifact.nom2001.exception.ServiceException;
 import mx.com.edifact.nom2001.xml.util.XmlDocumentFactory;
 import mx.gob.sat.cfd._4.Comprobante;
 import mx.gob.sat.nomina12.Nomina;
@@ -41,9 +45,9 @@ public final class JaxbXmlWriter {
         COMPLEMENTO_MAP.put(Nomina.class, new SchemaPair(
                 "http://www.sat.gob.mx/nomina12",
                 "http://www.sat.gob.mx/sitio_internet/cfd/nomina/nomina12.xsd"));
-        
+
         documentFactory = new XmlDocumentFactory();
-        
+
         try {
             SHARED_CONTEXT = JAXBContext.newInstance(Comprobante.class, Nomina.class);
         } catch (JAXBException e) {
@@ -63,20 +67,26 @@ public final class JaxbXmlWriter {
         return new Builder();
     }
 
-    public Document convertToDocument (Comprobante comprobante) throws ParserConfigurationException, JAXBException {
-        Document doc = documentFactory.createEmptyDocument();
-        this.write(comprobante, doc);
-        return doc;
+    public Document convertToDocument(Comprobante comprobante) {
+        try {
+            Document doc = documentFactory.createEmptyDocument();
+            this.write(comprobante, doc);
+            return doc;
+        } catch (ParserConfigurationException | JAXBException ex) {
+            throw new ServiceException(ErrorCode.ERROR_MARSHALLING_XML, ex);
+        }
     }
-    
-    public String convertToBase64 (Document source) throws IOException, TransformerConfigurationException, TransformerException {
-        try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-            try (OutputStream base64Out = Base64.getEncoder().wrap(baos)) {
-                Transformer transformer = TRANSFORMER_FACTORY.newTransformer();
-                transformer.setOutputProperty(OutputKeys.INDENT, "no");
-                transformer.transform(new DOMSource(source), new StreamResult(base64Out));
-            }
+
+    public String convertToBase64(Document source) {
+        try (ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                OutputStream base64Out = Base64.getEncoder().wrap(baos)) {
+
+            Transformer transformer = TRANSFORMER_FACTORY.newTransformer();
+            transformer.setOutputProperty(OutputKeys.INDENT, "no");
+            transformer.transform(new DOMSource(source), new StreamResult(base64Out));
             return baos.toString();
+        } catch (Exception ex) {
+            throw new ServiceException(ErrorCode.ERROR_CONVERSION_BASE64, ex);
         }
     }
 

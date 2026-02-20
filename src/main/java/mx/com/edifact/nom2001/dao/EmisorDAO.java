@@ -12,6 +12,8 @@ import mx.com.edifact.nom2001.cache.EmisorCache;
 import mx.com.edifact.nom2001.config.DataSourceProvider;
 import mx.com.edifact.nom2001.entity.Emisor;
 import mx.com.edifact.nom2001.exception.EntityNotFoundException;
+import mx.com.edifact.nom2001.exception.ErrorCode;
+import mx.com.edifact.nom2001.exception.ServiceException;
 import org.apache.commons.codec.binary.Base64;
 import org.apache.log4j.Logger;
 
@@ -90,7 +92,7 @@ public class EmisorDAO {
                     csd.setIvPassword(rs.getString("iv_password"));
                     emisor.setCsd(csd);
                 } else {
-                    throw new EntityNotFoundException("No se encontró el emisor con RFC: " + sRfc);
+                    throw new ServiceException (ErrorCode.EMISOR_NO_EXISTE, "No se encontró el emisor con RFC: " + sRfc);
                 }
             }
         } catch (SQLException e) {

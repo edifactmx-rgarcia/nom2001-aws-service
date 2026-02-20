@@ -5,9 +5,15 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.StringWriter;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.security.InvalidKeyException;
+import java.security.NoSuchAlgorithmException;
 import java.security.PrivateKey;
 import java.security.Signature;
+import java.security.SignatureException;
 import java.util.Base64;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.xml.transform.Templates;
 import javax.xml.transform.Transformer;
 import javax.xml.transform.TransformerConfigurationException;
@@ -16,6 +22,8 @@ import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
 import javax.xml.transform.stream.StreamSource;
+import mx.com.edifact.nom2001.exception.ErrorCode;
+import mx.com.edifact.nom2001.exception.ServiceException;
 import org.w3c.dom.Document;
 
 /*
@@ -51,18 +59,24 @@ public class SelloDigitalGenerator {
         }
     }
 
-    public void generateDigitalSignature(Document xmlDoc, PrivateKey privateKey) throws Exception {
-        // 1. Obtener Cadena Original
-        String cadenaOriginal = generarCadenaOriginal(xmlDoc);
-        
-        // 2. Firmar con algoritmos estándar (RSA con SHA256)
-        Signature signature = Signature.getInstance("SHA256withRSA");
-        signature.initSign(privateKey);
-        signature.update(cadenaOriginal.getBytes("UTF-8"));
-
-        byte[] signedData = signature.sign();
-        String sSello = Base64.getEncoder().encodeToString(signedData);
-        xmlDoc.getDocumentElement().setAttribute("Sello", sSello);
+    public void generateDigitalSignature(Document xmlDoc, PrivateKey privateKey) {
+        try {
+            // 1. Obtener Cadena Original
+            String cadenaOriginal = generarCadenaOriginal(xmlDoc);
+            
+            // 2. Firmar con algoritmos estándar (RSA con SHA256)
+            Signature signature = Signature.getInstance("SHA256withRSA");
+            signature.initSign(privateKey);
+            signature.update(cadenaOriginal.getBytes(StandardCharsets.UTF_8));
+            
+            byte[] signedData = signature.sign();
+            String sSello = Base64.getEncoder().encodeToString(signedData);
+            xmlDoc.getDocumentElement().setAttribute("Sello", sSello);
+        } catch (TransformerException ex) {
+            throw new ServiceException(ErrorCode.ERROR_CADENA_ORIGINAL, ex);
+        } catch (InvalidKeyException | NoSuchAlgorithmException | SignatureException ex) {
+            throw new ServiceException(ErrorCode.ERROR_FIRMA_COMPROBANTE, ex);
+        }
     }
 
     private String generarCadenaOriginal(Document xmlDoc) throws TransformerException {

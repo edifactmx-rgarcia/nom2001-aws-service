@@ -15,52 +15,38 @@ public class CertificacionNominaResponse {
     private String pdf;
     private String uuid;
 
-    public CertificacionNominaResponse() {
-    }
 
     public CertificacionNominaResponse(String codigo, String mensaje) {
         this.codigo = codigo;
         this.mensaje = mensaje;
     }
 
-    public String getCodigo() {
-        return codigo;
+    public CertificacionNominaResponse(String codigo, String mensaje, String xml, String pdf, String uuid) {
+        this.codigo = codigo;
+        this.mensaje = mensaje;
+        this.xml = xml;
+        this.pdf = pdf;
+        this.uuid = uuid;
     }
 
-    public void setCodigo(String codigo) {
-        this.codigo = codigo;
+    public String getCodigo() {
+        return codigo;
     }
 
     public String getMensaje() {
         return mensaje;
     }
 
-    public void setMensaje(String mensaje) {
-        this.mensaje = mensaje;
-    }
-
     public String getXml() {
         return xml;
-    }
-
-    public void setXml(String xml) {
-        this.xml = xml;
     }
 
     public String getPdf() {
         return pdf;
     }
 
-    public void setPdf(String pdf) {
-        this.pdf = pdf;
-    }
-
     public String getUuid() {
         return uuid;
-    }
-
-    public void setUuid(String uuid) {
-        this.uuid = uuid;
     }
     
     

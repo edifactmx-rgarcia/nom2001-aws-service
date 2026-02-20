@@ -4,7 +4,6 @@ import jakarta.jws.WebMethod;
 import jakarta.jws.WebParam;
 import jakarta.jws.WebResult;
 import jakarta.jws.WebService;
-import java.sql.SQLException;
 import javax.sql.DataSource;
 import mx.com.edifact.nom2001.config.DataSourceProvider;
 import mx.com.edifact.nom2001.dto.CertificacionResult;
@@ -33,7 +32,7 @@ public class NominaWebService {
             DataSource ds = DataSourceProvider.getDataSource();
             ds.getConnection().close();
             System.out.println("DataSource y BD validados correctamente.");
-            
+                      
         } catch (Exception e) {
             throw new RuntimeException("Error crítico de infraestructura. No se pudo inicializar la aplicación por problema de BD.", e);
         }

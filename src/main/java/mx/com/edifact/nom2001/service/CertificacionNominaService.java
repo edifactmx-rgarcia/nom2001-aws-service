@@ -1,23 +1,17 @@
 package mx.com.edifact.nom2001.service;
 
 import Beans.TimbreFiscal;
-import jakarta.xml.bind.JAXBException;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.security.PrivateKey;
 import java.sql.SQLException;
 import java.util.Base64;
 import java.util.List;
-import java.util.logging.Level;
-import java.util.logging.Logger;
-import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.transform.TransformerConfigurationException;
 import mx.com.edifact.nom2001.dao.EmisorDAO;
 import mx.com.edifact.nom2001.dto.CertificacionResult;
 import mx.com.edifact.nom2001.dto.request.NOM2001;
-import mx.com.edifact.nom2001.dto.response.CertificacionNominaResponse;
 import mx.com.edifact.nom2001.entity.Emisor;
-import mx.com.edifact.nom2001.exception.EntityNotFoundException;
 import mx.com.edifact.nom2001.exception.ErrorCode;
 import mx.com.edifact.nom2001.exception.ServiceException;
 import mx.com.edifact.nom2001.pdf.generator.PdfGenerator;

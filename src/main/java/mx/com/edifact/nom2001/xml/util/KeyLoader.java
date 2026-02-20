@@ -1,13 +1,10 @@
 package mx.com.edifact.nom2001.xml.util;
 
 import Beans.Certificado;
-import java.io.IOException;
 import java.security.GeneralSecurityException;
 import java.security.KeyFactory;
 import java.security.PrivateKey;
 import java.security.spec.PKCS8EncodedKeySpec;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import mx.com.edifact.merida.utilerias.DecryptWithIV;
 import mx.com.edifact.nom2001.exception.DecryptWithIVException;
 import mx.com.edifact.nom2001.exception.ErrorCode;

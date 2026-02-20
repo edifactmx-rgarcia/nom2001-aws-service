@@ -1,11 +1,7 @@
 package mx.com.edifact.nom2001.service;
 
-import java.io.IOException;
 import java.nio.charset.Charset;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import mx.com.edifact.nom2001.dto.CertificacionResult;
-import mx.com.edifact.nom2001.dto.response.CertificacionNominaResponse;
 import mx.com.edifact.nom2001.entity.Emisor;
 import mx.com.edifact.nom2001.exception.ErrorCode;
 import mx.com.edifact.nom2001.exception.ServiceException;

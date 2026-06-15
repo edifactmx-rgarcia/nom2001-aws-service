@@ -17,8 +17,8 @@ public class DocumentDAO {
     public int save(DocumentDTO aDocument, Connection conn) throws SQLException {
     
         String sQuery = """
-                        INSERT INTO documents(company_id, folio_erp, serie, folio, date, payment_method, payment_way, subtotal, discount, currency, total, cfdi_type, document_type, place_of_issue, tax_regime, registro_patronal, status, uuid)
-                        VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        INSERT INTO documents(company_id, folio_erp, serie, folio, date, payment_method, payment_way, subtotal, discount, currency, total, cfdi_type, document_type, place_of_issue, tax_regime, registro_patronal, status, uuid, xml_path, pdf_path)
+                        VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         """;
         
         try (PreparedStatement pst = conn.prepareStatement(sQuery, Statement.RETURN_GENERATED_KEYS)) {
@@ -40,6 +40,8 @@ public class DocumentDAO {
             pst.setString(16, aDocument.getRegistroPatronal());
             pst.setString(17, aDocument.getStatus());
             pst.setString(18, aDocument.getUuid());
+            pst.setString(19, aDocument.getXmlPath());
+            pst.setString(20, aDocument.getPdfPath());
             
             pst.execute();
             

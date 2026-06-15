@@ -8,16 +8,13 @@ import mx.com.edifact.nom2001.cloudstorage.S3FileManager;
  */
 public class S3Service {
 
-    private static final String PREFIX = "facturas";
     private static final S3FileManager s3FileManager;
 
     static {
         s3FileManager = S3FileManager.getInstance();
     }
 
-    public void uploadFiles(String sRfcEmisor, String sFecha, String sUuid, byte[] nXmlContent, byte[] nPdfContent) {
-        String sXmlPath = buildS3Key(sRfcEmisor, sFecha, "xml", sUuid);
-        String sPdfPath = buildS3Key(sRfcEmisor, sFecha, "pdf", sUuid);
+    public void uploadFiles(String sXmlPath, String sPdfPath, byte[] nXmlContent, byte[] nPdfContent) {
 
         processUpload(sXmlPath, nXmlContent);
         processUpload(sPdfPath, nPdfContent);
@@ -32,10 +29,5 @@ public class S3Service {
 
         
         s3FileManager.uploadFile(sPath, content);
-    }
-
-    private String buildS3Key(String sRfcEmisor, String date, String type, String uuid) {
-        String sDatePath = date.replace("-", "").substring(0, 6);
-        return String.join("/", PREFIX, sRfcEmisor, sDatePath, type, uuid + "." + type);
     }
 }

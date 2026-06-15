@@ -43,6 +43,9 @@ public class Comprobante {
     private String descuento;
     private String total;
     
+    private String xmlPath;
+    private String pdfPath;
+    
     public Emision getEmision() {
         return Emision;
     }
@@ -133,5 +136,21 @@ public class Comprobante {
 
     public void setTotal(String total) {
         this.total = total;
+    }
+
+    public String getXmlPath() {
+        return xmlPath;
+    }
+
+    public void setXmlPath(String xmlPath) {
+        this.xmlPath = xmlPath;
+    }
+
+    public String getPdfPath() {
+        return pdfPath;
+    }
+
+    public void setPdfPath(String pdfPath) {
+        this.pdfPath = pdfPath;
     }
 }

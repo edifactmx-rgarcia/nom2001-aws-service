@@ -16,6 +16,7 @@ import mx.com.edifact.nom2001.exception.ErrorCode;
 import mx.com.edifact.nom2001.exception.ServiceException;
 import mx.com.edifact.nom2001.pdf.generator.PdfGenerator;
 import mx.com.edifact.nom2001.pdf.generator.QRUtils;
+import mx.com.edifact.nom2001.util.S3Utils;
 import mx.com.edifact.nom2001.xml.builder.ComplementoNomina12Builder;
 import mx.com.edifact.nom2001.xml.builder.ComprobanteBuilder;
 import mx.com.edifact.nom2001.xml.generator.CfdiXmlGenerator;
@@ -92,11 +93,17 @@ public class CertificacionNominaService {
             String sReceptorRfc = aNom2001Comprobante.getEmpleado().getRfcEmpleado();
             String sTotal = aCfdiComprobante.getTotal().toString();
             String sFechaEmision = aNom2001Comprobante.getEmision().getFechaEmision();
+            String sUuid = aTimbreFiscal.getUUID();
             byte[] qrImage = QRUtils.generateImage(sRfcEmisor, sReceptorRfc, sTotal, aTimbreFiscal);
             PdfGenerator aPdfGenerator = new PdfGenerator();
-            ByteArrayOutputStream baos = aPdfGenerator.createPdf(emisorEntity, aNom2001Comprobante, aTimbreFiscal, qrImage);
-            aCertResult.setPdf(Base64.getEncoder().encodeToString(baos.toByteArray()));
+            ByteArrayOutputStream aPdfStream = aPdfGenerator.createPdf(emisorEntity, aNom2001Comprobante, aTimbreFiscal, qrImage);
+            aCertResult.setPdf(Base64.getEncoder().encodeToString(aPdfStream.toByteArray()));
             aCertResult.setUuid(aTimbreFiscal.getUUID());
+            
+            String sXmlPath = S3Utils.buildS3Path(sRfcEmisor, sFechaEmision, S3Utils.FileType.XML, sUuid);
+            String sPdfPath = S3Utils.buildS3Path(sRfcEmisor, sFechaEmision, S3Utils.FileType.PDF, sUuid);
+            aNom2001Comprobante.setXmlPath(sXmlPath);
+            aNom2001Comprobante.setPdfPath(sPdfPath);
 
             // Proceso para almacenar documento en base de datos
             try {
@@ -108,7 +115,7 @@ public class CertificacionNominaService {
             // Proceso para almacenar documento en buckets
             {
                 byte[] xmlContent = Base64.getDecoder().decode(aCertResult.getXml());
-                aS3Service.uploadFiles(sRfcEmisor, sFechaEmision, aTimbreFiscal.getUUID(), xmlContent, baos.toByteArray());
+                aS3Service.uploadFiles(sXmlPath, sPdfPath, xmlContent, aPdfStream.toByteArray());
             }
         }
         // Aquí posiblemente se podría enviar un registro a la base de datos con el error

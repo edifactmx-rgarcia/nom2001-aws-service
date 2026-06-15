@@ -32,6 +32,8 @@ public class DocumentMapper {
                 .registroPatronal(aEmision.getRegPatronal())
                 .status("STAMPED")
                 .uuid(sUuid)
+                .xmlPath(aComprobante.getXmlPath())
+                .pdfPath(aComprobante.getPdfPath())
                 .build();
     }
 }

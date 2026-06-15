@@ -30,5 +30,7 @@ public class DocumentDTO {
     private String registroPatronal;
     private String status;
     private String uuid;
+    private String xmlPath;
+    private String pdfPath;
     
 }

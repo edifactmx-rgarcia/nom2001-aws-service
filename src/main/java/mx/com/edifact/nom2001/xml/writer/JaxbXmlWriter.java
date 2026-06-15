@@ -73,13 +73,12 @@ public final class JaxbXmlWriter {
     }
 
     public String convertToBase64(Document source) {
-        try (ByteArrayOutputStream baos = new ByteArrayOutputStream();
-                OutputStream base64Out = Base64.getEncoder().wrap(baos)) {
+        try (ByteArrayOutputStream xmlOut = new ByteArrayOutputStream()) {
 
             Transformer transformer = TRANSFORMER_FACTORY.newTransformer();
             transformer.setOutputProperty(OutputKeys.INDENT, "no");
-            transformer.transform(new DOMSource(source), new StreamResult(base64Out));
-            return baos.toString();
+            transformer.transform(new DOMSource(source), new StreamResult(xmlOut));
+            return Base64.getEncoder().encodeToString (xmlOut.toByteArray());
         } catch (Exception ex) {
             throw new ServiceException(ErrorCode.ERROR_CONVERSION_BASE64, ex);
         }

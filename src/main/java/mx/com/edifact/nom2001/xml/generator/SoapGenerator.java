@@ -23,7 +23,7 @@ public class SoapGenerator {
                     <tns:timbrarCFDI>
                         <suscriptorRFC xsi:type="xsd:string">%s</suscriptorRFC>
                         <agenteTI xsi:type="xsd:string">%s</agenteTI>
-                        <documentoXML xsi:type="xsd:string">%s></documentoXML>
+                        <documentoXML xsi:type="xsd:string">%s</documentoXML>
                     </tns:timbrarCFDI>
                 </SOAP-ENV:Body>
             </SOAP-ENV:Envelope>"""

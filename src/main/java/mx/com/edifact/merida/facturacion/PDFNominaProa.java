@@ -19,6 +19,7 @@ import mx.com.edifact.merida.utilerias.Format;
 import mx.com.edifact.merida.utilerias.JPDF;
 import mx.com.edifact.merida.utilerias.NumberToLetterConverter;
 import mx.com.edifact.merida.utilerias.Utils;
+import mx.com.edifact.nom2001.xml.util.StringUtils;
 import org.joda.time.DateTime;
 import org.joda.time.Period;
 import org.joda.time.PeriodType;
@@ -198,7 +199,7 @@ public class PDFNominaProa extends JPDF {
         float max_domicilio = this.getY();
         this.setXY(130, bottomEmisor);
         ExpedidoEn expedidoEn = aNom2001Comprobante.getExpedidoEn();
-        if (expedidoEn != null && !expedidoEn.getPais().isEmpty()) {
+        if (expedidoEn != null && StringUtils.isNotEmpty (expedidoEn.getPais ())) {
             StringBuilder lugarExpedicion = new StringBuilder();
             lugarExpedicion.append("Lugar de expedicion:\n");
             if (!limpiar(expedidoEn.getCalle()).isEmpty()) 
@@ -229,17 +230,17 @@ public class PDFNominaProa extends JPDF {
         this.cell("R.F.C.: "+aNom2001Comprobante.getEmpleado().getRfcEmpleado(), 50, "L", "", 1);
         this.cell("Domicilio Fiscal Receptor: " + aNom2001Comprobante.getEmpleado().getCodigoPostal(), 50, "L", "", 1);
         this.cell("Régimen Fiscal Receptor: 605 Sueldos y Salarios e Ingresos Asimilados a Salarios", 110, "L", "", 1);
-        if (!aNom2001Comprobante.getEmpleado().getDepartamento().isEmpty())
+        if (StringUtils.isNotEmpty(aNom2001Comprobante.getEmpleado().getDepartamento()))
             this.cell("Depto.: "+aNom2001Comprobante.getEmpleado().getDepartamento(), 50, "L", "", 1);
         
         this.cell("Fecha Inicial de Pago: " + Format.date(aNom2001Comprobante.getEmpleado().getFechaInicialPago(), "dd-MM-yyyy"), 70, "L", "", 1);
         this.cell("Fecha Final de Pago:" + Format.date(aNom2001Comprobante.getEmpleado().getFechaFinalPago(), "dd-MM-yyyy"), 70, "L", "", 1);
         
-        if (!aNom2001Comprobante.getEmpleado().getTipoSalario().isEmpty())
+        if (StringUtils.isNotEmpty (aNom2001Comprobante.getEmpleado ().getTipoSalario ()))
             this.cell("Tipo de Salario: " + aNom2001Comprobante.getEmpleado().getTipoSalario(), 50, "L", "", 1);
         this.cell("Días Pagados: " + aNom2001Comprobante.getEmpleado().getNumDiasPagados(), 50, "L", "", 1);
         String tipoJornada = aNom2001Comprobante.getEmpleado().getTipoJornada();
-        if (!tipoJornada.isEmpty()) {
+        if (StringUtils.isNotEmpty (tipoJornada)) {
             switch (tipoJornada) {
                 case "01":
                     tipoJornada = tipoJornada + " Diurna";
@@ -421,7 +422,7 @@ public class PDFNominaProa extends JPDF {
                 break;
         }
         this.setY(max);
-        if (!aNom2001Comprobante.getEmpleado().getPuesto().isEmpty())
+        if (StringUtils.isNotEmpty (aNom2001Comprobante.getEmpleado ().getPuesto ()))
             this.cell("Puesto: " + aNom2001Comprobante.getEmpleado().getPuesto(), 0, "L", "", 2);
         this.multiCell("Régimen del Trabajador: " + tipoRegimen);
         
